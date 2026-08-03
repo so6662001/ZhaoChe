@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>运单看板</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .wcard { background: #fff; border-radius: 8px; padding: 10px 11px; box-shadow: var(--sh-1); margin-bottom: 8px;
+    border-left: 3px solid var(--brand); cursor: pointer; }
+  .wcard:hover { box-shadow: var(--sh-2); transform: translateY(-1px); }
+  .wcard.warn { border-left-color: var(--warn); }
+  .wcard.danger { border-left-color: var(--danger); background: #fffafa; }
+  .wcard.ok { border-left-color: var(--ok); }
+  .wcard.hot { border-left-color: var(--hot); }
+  .alert-row { display: flex; gap: 8px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--line-2); }
+  .alert-row:last-child { border-bottom: none; }
+  .lv { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-size: 10.5px;
+    font-weight: 700; color: #fff; flex: none; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="grid g6 mb12">
+    <div class="kpi"><div class="kpi-label">在途运单</div><div class="kpi-val">14<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub">载重 286.4 吨</div><div class="kpi-ico"><svg class="ic ic-18"><use href="#i-truck"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">今日待提货</div><div class="kpi-val">6<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub">2 单需 12:00 前到仓</div><div class="kpi-ico info"><svg class="ic ic-18"><use href="#i-warehouse"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">ETA 风险</div><div class="kpi-val">3<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub t-warn">预计延误 &gt; 1 小时</div><div class="kpi-ico warn"><svg class="ic ic-18"><use href="#i-time"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">异常挂起</div><div class="kpi-val">2<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub t-danger">1 单 SLA 即将超时</div><div class="kpi-ico danger"><svg class="ic ic-18"><use href="#i-alert"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">今日已签收</div><div class="kpi-val">9<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub">回单及时率 88.9%</div><div class="kpi-ico ok"><svg class="ic ic-18"><use href="#i-checkCircle"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">拼车运单占比</div><div class="kpi-val">35.7<span class="kpi-unit">%</span></div>
+      <div class="kpi-sub">5 / 14 单为拼车</div><div class="kpi-ico hot"><svg class="ic ic-18"><use href="#i-users"/></svg></div></div>
+  </div>
+
+  <div class="filter-bar mb12">
+    <div class="seg"><span class="seg-i on">看板视图</span><span class="seg-i">列表视图</span><span class="seg-i">地图视图</span></div>
+    <span class="vline" style="height:18px"></span>
+    <span class="t-xs t-3">渠道</span>
+    <span class="chip on" data-toggle>全部</span><span class="chip" data-toggle>钢途</span>
+    <span class="chip" data-toggle>运帮</span><span class="chip" data-toggle>路歌</span>
+    <span class="vline" style="height:18px"></span>
+    <span class="t-xs t-3">预警</span>
+    <span class="chip" data-toggle>仅看预警 (5)</span><span class="chip" data-toggle>仅看拼车 (5)</span>
+    <span class="spacer"></span>
+    <span class="t-xs t-3">自动刷新 30s</span>
+    <span class="switch on"></span>
+    <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-download"/></svg>导出</button>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 336px;align-items:start">
+    <div class="board" id="board"></div>
+
+    <div class="col gap12" style="position:sticky;top:72px">
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar danger"></i><h3>预警分级</h3>
+          <span class="tag tag-danger">5</span></div>
+        <div class="card-bd" style="padding:10px 14px" id="alerts"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>在途分布</h3></div>
+        <div class="card-bd" style="padding:10px">
+          <div id="map"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar purple"></i><h3>渠道在途占比</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div id="donut"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>今日节点达成</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div id="bars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({
+  active: 'waybill-board', title: '运单看板', desc: '调度视角 · 全部在途运单批量监控与预警',
+  role: { name: '李调度', desc: '平台调度员 · 华东区', abbr: '李', color: 'orange' }
+});
+var M = MOCK;
+
+var COLS = [
+  {
+    t: '待提货 / 前往提货', c: 'info', ic: 'truck', items: [
+      { no: 'WB24081500311', f: '上海嘉定', to: '嘉兴（2 卸点）', cat: '冷轧+镀锌', w: 25.3, ch: 'CH_LG', plate: '浙A·3T7**9', drv: '李海峰', pct: 0, eta: '08-16 16:00', pool: true, st: 'ASSIGNED' },
+      { no: 'WB24081500322', f: '无锡东方', to: '苏州吴中', cat: '螺纹钢', w: 28.6, ch: 'CH_YMM', plate: '苏B·2H9**4', drv: '孙磊', pct: 0, eta: '08-16 18:30', st: 'TO_PICKUP' },
+      { no: 'WB24081500338', f: '佛山乐从', to: '广州番禺', cat: 'H型钢', w: 11.4, ch: 'CH_GT', plate: '粤A·6K3**1', drv: '黄志强', pct: 0, eta: '08-16 19:00', st: 'ASSIGNED' }
+    ]
+  },
+  {
+    t: '到仓 / 装货 / 过磅', c: 'warn', ic: 'crane', items: [
+      { no: 'WB24081400156', f: '无锡东方', to: '南通通州', cat: '中厚板', w: 22.8, ch: 'CH_YMM', plate: '苏B·5F8**2', drv: '王建国', pct: 0, eta: '08-16 19:20', warn: '排队 2.3h，ETA 延误 3.5h', st: 'LOADING' },
+      { no: 'WB24081500345', f: '天津大无缝', to: '唐山丰南', cat: '无缝管', w: 18.6, ch: 'CH_ZJ', plate: '津C·4M8**2', drv: '刘振', pct: 0, eta: '08-16 20:10', st: 'AT_WAREHOUSE' },
+      { no: 'WB24081500351', f: '上海宝山', to: '苏州工业园', cat: '热轧卷', w: 26.4, ch: 'CH_GT', plate: '沪D·2P5**7', drv: '徐国平', pct: 0, eta: '08-16 21:00', st: 'WEIGHED' }
+    ]
+  },
+  {
+    t: '在途运输', c: 'brand', ic: 'route', items: [
+      { no: 'WB24081300089', f: '上海宝山', to: '杭州余杭', cat: '热轧卷', w: 24.5, ch: 'CH_GT', plate: '沪D·9K2**4', drv: '张德胜', pct: 69, eta: '08-16 17:40', st: 'IN_TRANSIT' },
+      { no: 'WB24081500302', f: '无锡东方', to: '常州武进', cat: '螺纹钢', w: 31.2, ch: 'CH_LG', plate: '苏D·8N2**6', drv: '陈锋', pct: 42, eta: '08-16 18:00', st: 'IN_TRANSIT' },
+      { no: 'WB24081500288', f: '上海嘉定', to: '宁波北仑', cat: '镀锌板', w: 21.7, ch: 'CH_YMM', plate: '浙B·7R4**3', drv: '吴海', pct: 55, eta: '08-16 20:40', pool: true, st: 'IN_TRANSIT' },
+      { no: 'WB24081500296', f: '无锡东方', to: '泰州高港', cat: '角钢', w: 16.8, ch: 'CH_HHT', plate: '苏M·3S7**9', drv: '范强', pct: 28, eta: '08-16 21:30', warn: 'ETA 逼近期望到货', st: 'IN_TRANSIT' }
+    ]
+  },
+  {
+    t: '到达 / 卸货中', c: 'purple', ic: 'mapPin', items: [
+      { no: 'WB24081500271', f: '上海宝山', to: '嘉兴秀洲', cat: '冷轧卷', w: 19.6, ch: 'CH_GT', plate: '浙F·5T2**8', drv: '沈勇', pct: 100, eta: '卸货中', pool: true, st: 'UNLOADING' },
+      { no: 'WB24081500264', f: '天津大无缝', to: '沧州运河', cat: '无缝管+螺纹', w: 15.5, ch: 'CH_ZJ', plate: '津C·7L2**6', drv: '马书强', pct: 100, eta: '卸点 2/2', pool: true, st: 'ARRIVED' }
+    ]
+  },
+  {
+    t: '已签收 / 待回单', c: 'ok', ic: 'checkCircle', items: [
+      { no: 'WB24081200041', f: '无锡东方', to: '泰州高港', cat: '螺纹钢', w: 31.2, ch: 'CH_GT', plate: '苏E·6B4**1', drv: '陈国庆', pct: 100, eta: '已回单', st: 'POD_UPLOADED' },
+      { no: 'WB24081300077', f: '天津大无缝', to: '沧州运河', cat: '无缝管', w: 15.5, ch: 'CH_ZJ', plate: '津C·7L2**6', drv: '马书强', pct: 100, eta: '回单退回重传', pool: true, warn: '卸点2 回单影像模糊', st: 'SIGNED' }
+    ]
+  },
+  {
+    t: '异常挂起', c: 'danger', ic: 'alert', items: [
+      { no: 'WB24081100022', f: '无锡东方', to: '合肥肥东', cat: '热轧卷', w: 28.4, ch: 'CH_HHT', plate: '苏A·1Q8**3', drv: '周浩然', pct: 60, eta: '延误 3.5h', warn: '在途停滞 4.2h，电话未接通', st: 'EXCEPTION' },
+      { no: 'WB24081000188', f: '上海宝山', to: '绍兴柯桥', cat: '中厚板', w: 26.4, ch: 'CH_LG', plate: '浙F·5R3**8', drv: '钱斌', pct: 100, eta: '已签收', warn: '亏吨 0.45% 超阈值，理赔核定中', st: 'EXCEPTION' }
+    ]
+  }
+];
+
+document.getElementById('board').innerHTML = COLS.map(function (col) {
+  return '<div class="board-col">' +
+    '<div class="board-hd"><svg class="ic ic-14" style="color:var(--' + col.c + ')"><use href="#i-' + col.ic + '"/></svg>' +
+    col.t + '<span class="n">' + col.items.length + '</span></div>' +
+    col.items.map(function (w) {
+      var ch = M.ch(w.ch);
+      var cls = w.st === 'EXCEPTION' ? 'danger' : w.warn ? 'warn' : col.c === 'ok' ? 'ok' : w.pool ? 'hot' : '';
+      return '<a class="wcard ' + cls + '" href="waybill-detail.html">' +
+        '<div class="row"><span class="no" style="font-size:11px">' + w.no + '</span>' +
+        (w.pool ? '<span class="tag tag-hot" style="height:16px;font-size:9.5px">拼</span>' : '') +
+        '<span class="spacer"></span>' + ZC.st(w.st, 'tag') + '</div>' +
+        '<div class="row mt4 t-xs" style="gap:4px"><b>' + w.f + '</b>' + ZC.icon('arrowRight', 'ic-14') + '<b>' + w.to + '</b></div>' +
+        '<div class="t-xs t-3 mt4">' + w.cat + ' <span class="num">' + w.w + '</span>t · ' + w.plate + ' ' + w.drv + '</div>' +
+        (w.pct ? '<div class="row mt4" style="gap:5px"><span class="pbar f1"><i class="' + (cls === 'danger' ? 'danger' : cls === 'warn' ? 'warn' : 'brand') +
+          '" style="width:' + w.pct + '%"></i></span><span class="num t-xs t-3">' + w.pct + '%</span></div>' : '') +
+        '<div class="row mt4 t-xs" style="gap:5px"><span style="color:' + ch.color + '">●</span><span class="t-3">' + ch.short + '</span>' +
+        '<span class="spacer"></span><span class="' + (w.warn ? 't-danger b6' : 't-3') + '">' + w.eta + '</span></div>' +
+        (w.warn ? '<div class="row mt4 t-xs t-danger" style="gap:4px;line-height:1.45">' + ZC.icon('alert', 'ic-14') + '<span>' + w.warn + '</span></div>' : '') +
+        '</a>';
+    }).join('') +
+    '<button class="btn btn-sm btn-ghost btn-block" style="color:var(--text-3)">查看全部</button></div>';
+}).join('');
+
+/* 预警 */
+var AL = [
+  { lv: 'P0', c: 'var(--danger)', t: '在途停滞 4.2 小时', d: 'WB24081100022 · 苏A·1Q8**3 · 货好拖平台 · SLA 剩余 00:38', act: '立即处理' },
+  { lv: 'P1', c: 'var(--warn)', t: '到仓排队超时 2.3 小时', d: 'WB24081400156 · 无锡东方钢材城 · 前方 6 台 · ETA 延误 3.5h', act: '联系仓库' },
+  { lv: 'P1', c: 'var(--warn)', t: '亏吨 0.45% 超阈值', d: 'WB24081000188 · 发货 26.40t / 收货 26.28t · 待理赔核定', act: '核定' },
+  { lv: 'P2', c: 'var(--info)', t: 'ETA 逼近期望到货', d: 'WB24081500296 · 剩余缓冲 0.5h · 建议提醒司机', act: '催单' },
+  { lv: 'P2', c: 'var(--info)', t: '回单影像模糊已退回', d: 'WB24081300077 · 卸点 2 · 已通知渠道重传（SLA 48h）', act: '跟进' }
+];
+document.getElementById('alerts').innerHTML = AL.map(function (a) {
+  return '<div class="alert-row"><span class="lv" style="background:' + a.c + '">' + a.lv + '</span>' +
+    '<div class="f1"><div class="b6" style="font-size:12px">' + a.t + '</div>' +
+    '<div class="t-xs t-3 mt4" style="line-height:1.55">' + a.d + '</div></div>' +
+    '<a class="btn btn-xs btn-line" href="exception-center.html">' + a.act + '</a></div>';
+}).join('');
+
+ZC.draw(function () {
+  ZC.map('#map', {
+    height: 216, tools: false,
+    nodes: [
+      { x: 28, y: 32, type: 'wh', name: '无锡' }, { x: 64, y: 34, type: 'wh', name: '上海' },
+      { x: 42, y: 12, type: 'wh', name: '天津' }, { x: 32, y: 70, type: 'dest', name: '杭州' }
+    ],
+    lines: [
+      { pts: [[64, 34], [56, 44], [48, 52]], color: '#1b5af5', w: 2.4 },
+      { pts: [[28, 32], [34, 44], [40, 56]], color: '#1b5af5', w: 2.4 },
+      { pts: [[64, 34], [70, 46], [76, 58]], color: '#0ea5e9', w: 2 },
+      { pts: [[28, 32], [22, 40], [16, 46]], color: '#e5484d', w: 2.4 },
+      { pts: [[42, 12], [40, 20], [38, 26]], color: '#7c5cfc', w: 2 }
+    ],
+    truck: { x: 48, y: 52, plate: '14 单在途', pct: '' },
+    legend: [['正常', '#1b5af5'], ['预警', '#f59e0b'], ['异常', '#e5484d']]
+  });
+  ZC.donut('#donut', {
+    size: 122, thick: 17, center: '14', centerSub: '在途单',
+    items: [
+      { name: '钢途专线', value: 4, color: '#7c5cfc', text: '4 单' },
+      { name: '运帮网络货运', value: 4, color: '#1b5af5', text: '4 单' },
+      { name: '路歌数字货运', value: 3, color: '#ff6b2c', text: '3 单' },
+      { name: '中吉物流联盟', value: 2, color: '#f59e0b', text: '2 单' },
+      { name: '货好拖平台', value: 1, color: '#0fa968', text: '1 单' }
+    ]
+  });
+  ZC.hbar('#bars', {
+    thin: true, items: [
+      { name: '准时到仓率', value: 91.7, text: '91.7%', color: '#0fa968' },
+      { name: '准时装完率', value: 83.3, text: '83.3%', color: '#f59e0b' },
+      { name: '准时到货率', value: 88.9, text: '88.9%', color: '#1b5af5' },
+      { name: '回单 48h 及时率', value: 88.9, text: '88.9%', color: '#7c5cfc' },
+      { name: '轨迹覆盖率', value: 99.6, text: '99.6%', color: '#0ea5e9' }
+    ]
+  });
+});
+</script>
+</body>
+</html>

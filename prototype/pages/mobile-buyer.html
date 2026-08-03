@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>货主移动端 H5</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .ph-hd { padding: 0 14px 10px; }
+  .m-hero { margin: 10px; border-radius: var(--r); padding: 13px 14px; color: #fff; position: relative; overflow: hidden;
+    background: radial-gradient(420px 200px at 92% -30%, rgba(255,107,44,.5), transparent 60%), linear-gradient(120deg, #12224a, #1b3c7e 55%, #1b5af5 135%); }
+  .m-hero::after { content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 26px 26px; }
+  .m-hero > * { position: relative; z-index: 2; }
+  .m-hero-n { font-size: 25px; font-weight: 800; font-family: var(--mono); letter-spacing: -.8px; color: #ffc9ad; }
+  .m-q { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; text-align: center; }
+  .m-q > a { padding: 4px 0; }
+  .m-q-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; margin: 0 auto 4px; }
+  .m-li { display: flex; gap: 9px; padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+  .m-li:last-child { border-bottom: none; }
+  .m-sec { font-size: 12.5px; font-weight: 700; padding: 4px 14px 0; display: flex; align-items: center; gap: 6px; }
+  .m-bar { position: sticky; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line-2);
+    padding: 9px 12px; display: flex; gap: 8px; align-items: center; backdrop-filter: blur(6px); }
+  .m-seg { display: flex; gap: 4px; padding: 8px 12px 4px; overflow-x: auto; }
+  .m-seg::-webkit-scrollbar { height: 0; }
+  .m-chip { flex: none; height: 26px; padding: 0 11px; border-radius: 13px; font-size: 11.5px; display: inline-flex;
+    align-items: center; gap: 4px; background: #fff; border: 1px solid var(--line); color: var(--text-2); }
+  .m-chip.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  .m-bid { border: 1px solid var(--line); border-radius: var(--r); padding: 11px 12px; margin-bottom: 8px; background: #fff; position: relative; }
+  .m-bid.rec { border-color: var(--hot); box-shadow: 0 0 0 3px rgba(255,107,44,.1); }
+  .m-price { font-size: 21px; font-weight: 800; font-family: var(--mono); letter-spacing: -.6px; }
+  .m-node { display: flex; gap: 10px; }
+  .m-node .bar { width: 16px; flex: none; display: flex; flex-direction: column; align-items: center; }
+  .m-node .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); border: 2px solid #fff; flex: none; margin-top: 4px; }
+  .m-node.done .dot { background: var(--ok); } .m-node.now .dot { background: var(--brand); box-shadow: 0 0 0 3px rgba(27,90,245,.16); }
+  .m-node .ln { flex: 1; width: 2px; background: var(--line-2); margin: 2px 0; min-height: 14px; }
+  .m-node.done .ln { background: var(--ok); }
+  .m-node .bd { flex: 1; min-width: 0; padding-bottom: 10px; }
+  .m-mem { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line-2); font-size: 12px; }
+  .m-mem:last-child { border-bottom: none; }
+  .m-dot { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; flex: none; }
+  .m-fee { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 5px 0; }
+  .m-mine { background: linear-gradient(180deg, #eaf0ff, #fff); }
+  .m-my-hd { background: linear-gradient(120deg, #16305f, #1b5af5 130%); color: #fff; padding: 16px 14px 22px; }
+  .m-my-i { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line-2); background: #fff; }
+  .m-my-i:last-child { border-bottom: none; }
+  .m-badge { position: absolute; top: -3px; right: 8px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--danger);
+    color: #fff; font-size: 9.5px; display: grid; place-items: center; padding: 0 4px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="alert alert-brand mb12">
+    <svg class="ic"><use href="#i-phone"/></svg>
+    <div>
+      <b>货主 / 采购员移动端 H5（微信内嵌 + 独立 App WebView 双投放）</b>：移动端只承载「高频轻决策」——拼车邀请确认、报价定标、在途查看、异常上报、回单确认；
+      重决策（批量发运、撮合调参、对账）留在 PC 工作台。以下 6 屏为核心链路高保真示意，右侧同步标注了埋点与推送触点。
+    </div>
+  </div>
+
+  <div class="phone-wrap">
+
+    <!-- ================= 1. 首页工作台 ================= -->
+    <div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="ph-status"><span class="num">9:41</span><span class="spacer"></span>
+          <span class="t-xs t-2">5G</span><svg class="ic ic-14" style="margin-left:4px"><use href="#i-pulse"/></svg>
+        </div>
+        <div class="ph-nav">
+          <div class="avatar" style="width:28px;height:28px">陈</div>
+          <div style="line-height:1.2"><div class="t-sm b6">宏远钢构 · 陈志远</div>
+            <div class="t-xs t-3">采购员 · 华东区</div></div>
+          <span class="spacer"></span>
+          <div style="position:relative"><svg class="ic ic-20 t-2"><use href="#i-bell"/></svg><i class="m-badge">6</i></div>
+        </div>
+        <div class="ph-body">
+
+          <div class="m-hero">
+            <div class="row">
+              <span class="tag" style="background:rgba(255,255,255,.18);color:#fff">
+                <svg class="ic ic-14"><use href="#i-fire"/></svg>拼车降本</span>
+              <span class="t-xs" style="color:#b9cdf5">08-01 ~ 08-16</span>
+            </div>
+            <div class="row mt8" style="gap:22px;align-items:flex-end">
+              <div>
+                <div class="t-xs" style="color:#b9cdf5">已节省运费</div>
+                <div class="m-hero-n">¥38,640</div>
+              </div>
+              <div>
+                <div class="t-xs" style="color:#b9cdf5">单吨降幅</div>
+                <div class="t-lg b7 num" style="color:#8fe3bb">-19.7%</div>
+              </div>
+            </div>
+            <div class="mt8" style="height:5px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden">
+              <i style="display:block;height:100%;width:76.6%;background:linear-gradient(90deg,#ffb185,#ff6b2c)"></i>
+            </div>
+            <div class="row t-xs mt4" style="color:#b9cdf5"><span>本月入池率 42.6%</span><span class="spacer"></span><span>目标 55%</span></div>
+          </div>
+
+          <div class="ph-card">
+            <div class="m-q">
+              <a href="#"><div class="m-q-ic" style="background:var(--brand-1);color:var(--brand)"><svg class="ic ic-20"><use href="#i-addBox"/></svg></div><div class="t-xs">发布运输</div></a>
+              <a href="#"><div class="m-q-ic" style="background:var(--hot-1);color:var(--hot)"><svg class="ic ic-20"><use href="#i-users"/></svg></div><div class="t-xs">拼车中心</div></a>
+              <a href="#"><div class="m-q-ic" style="background:var(--ok-1);color:var(--ok)"><svg class="ic ic-20"><use href="#i-mapPin"/></svg></div><div class="t-xs">在途跟踪</div></a>
+              <a href="#"><div class="m-q-ic" style="background:var(--purple-1);color:var(--purple)"><svg class="ic ic-20"><use href="#i-doc"/></svg></div><div class="t-xs">回单磅单</div></a>
+            </div>
+          </div>
+
+          <div class="ph-card" style="padding:0">
+            <div class="row" style="padding:11px 12px 8px">
+              <span class="card-title-bar hot"></span><b class="t-sm">待我处理</b>
+              <span class="spacer"></span><span class="tag tag-danger">4</span>
+            </div>
+            <div style="padding:0 12px 10px">
+              <div class="m-li">
+                <div class="m-q-ic" style="width:32px;height:32px;border-radius:9px;background:var(--hot-1);color:var(--hot)">
+                  <svg class="ic ic-18"><use href="#i-users"/></svg></div>
+                <div class="f1">
+                  <div class="t-sm b6">拼车邀请待确认 · CP240815003</div>
+                  <div class="t-xs t-3 mt4">无锡 3 号库 → 苏州/常州，你的 3 票可省 <b class="t-hot">¥410</b></div>
+                </div>
+                <div class="center" style="flex:none">
+                  <div class="countdown" data-end="" data-cls="hot" style="font-size:10px"></div>
+                  <div class="t-xs t-4 mt4">截单</div>
+                </div>
+              </div>
+              <div class="m-li">
+                <div class="m-q-ic" style="width:32px;height:32px;border-radius:9px;background:var(--warn-1);color:var(--warn)">
+                  <svg class="ic ic-18"><use href="#i-gavel"/></svg></div>
+                <div class="f1">
+                  <div class="t-sm b6">7 条报价待定标 · TD24081500267</div>
+                  <div class="t-xs t-3 mt4">上海 → 杭州萧山，最低 <b class="num">¥2,480</b>，推荐 <b class="num">¥2,520</b></div>
+                </div>
+                <svg class="ic ic-18 t-4"><use href="#i-chevronRight"/></svg>
+              </div>
+              <div class="m-li">
+                <div class="m-q-ic" style="width:32px;height:32px;border-radius:9px;background:var(--danger-1);color:var(--danger)">
+                  <svg class="ic ic-18"><use href="#i-alert"/></svg></div>
+                <div class="f1">
+                  <div class="t-sm b6">亏吨待确认 · WB24081200041</div>
+                  <div class="t-xs t-3 mt4">亏吨 0.14t（0.45%）超阈值，需确认是否索赔</div>
+                </div>
+                <svg class="ic ic-18 t-4"><use href="#i-chevronRight"/></svg>
+              </div>
+              <div class="m-li">
+                <div class="m-q-ic" style="width:32px;height:32px;border-radius:9px;background:var(--info-1);color:var(--info)">
+                  <svg class="ic ic-18"><use href="#i-box"/></svg></div>
+                <div class="f1">
+                  <div class="t-sm b6">12 笔采购订单待发运</div>
+                  <div class="t-xs t-3 mt4">其中 8 笔 &lt;18t，建议入池拼车</div>
+                </div>
+                <svg class="ic ic-18 t-4"><use href="#i-chevronRight"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-sec"><span class="card-title-bar"></span>我的在途（3）<span class="spacer"></span>
+            <span class="t-xs t-brand">全部 ›</span></div>
+          <div class="ph-card" style="padding:0" id="mb-wb"></div>
+
+          <div style="height:8px"></div>
+        </div>
+        <div class="ph-tabbar">
+          <div class="ph-tab on"><svg class="ic ic-20"><use href="#i-dashboard"/></svg><span>首页</span></div>
+          <div class="ph-tab"><svg class="ic ic-20"><use href="#i-orders"/></svg><span>需求</span></div>
+          <div class="ph-tab" style="position:relative"><svg class="ic ic-20"><use href="#i-users"/></svg><span>拼车</span><i class="m-badge" style="right:20px">3</i></div>
+          <div class="ph-tab"><svg class="ic ic-20"><use href="#i-user"/></svg><span>我的</span></div>
+        </div>
+      </div>
+      <div class="phone-label">① 首页工作台 · 拼车收益前置 + 待办聚合</div>
+    </div>
+
+    <!-- ================= 2. 待发运 / 一键入池 ================= -->
+    <div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="ph-status"><span class="num">9:41</span><span class="spacer"></span><span class="t-xs t-2">5G</span></div>
+        <div class="ph-nav">
+          <svg class="ic ic-20 t-2"><use href="#i-arrowLeft"/></svg>
+          <b class="t-md">待发运订单</b>
+          <span class="spacer"></span>
+          <svg class="ic ic-18 t-2"><use href="#i-filter"/></svg>
+        </div>
+        <div class="ph-body">
+          <div class="m-seg">
+            <span class="m-chip on">全部 12</span><span class="m-chip">可拼车 8</span>
+            <span class="m-chip">整车 4</span><span class="m-chip">今日提货 6</span>
+          </div>
+
+          <div class="ph-card" style="margin-top:4px;background:var(--hot-1);border:1px solid #ffd4bd">
+            <div class="row">
+              <svg class="ic ic-18 t-hot"><use href="#i-lightning"/></svg>
+              <div class="f1 t-sm b6" style="color:#c04a17">智能识别：4 笔同库同向可拼</div>
+            </div>
+            <div class="t-xs mt4" style="color:#c04a17">
+              无锡 3 号库 → 苏州/常州，合计 <b>36.4t</b>，可组 1 台 17.5m 半挂（满载 93.3%），预计整体省 <b>¥950</b>
+            </div>
+            <button class="btn btn-hot btn-block mt8"><svg class="ic ic-14"><use href="#i-magic"/></svg>一键生成拼车方案</button>
+          </div>
+
+          <div id="mb-po"></div>
+          <div style="height:6px"></div>
+        </div>
+        <div class="m-bar">
+          <label class="check"><input type="checkbox" checked><span class="t-sm">已选 <b class="t-brand">4</b> 笔 / 36.4t</span></label>
+          <span class="spacer"></span>
+          <button class="btn btn-sm">整车发运</button>
+          <button class="btn btn-hot btn-sm"><svg class="ic ic-14"><use href="#i-users"/></svg>加入拼车池</button>
+        </div>
+      </div>
+      <div class="phone-label">② 待发运 · 小票自动识别拼车机会</div>
+    </div>
+
+    <!-- ================= 3. 拼车邀请 / 费用分摊 ================= -->
+    <div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="ph-status"><span class="num">9:41</span><span class="spacer"></span><span class="t-xs t-2">5G</span></div>
+        <div class="ph-nav">
+          <svg class="ic ic-20 t-2"><use href="#i-arrowLeft"/></svg>
+          <div style="line-height:1.2"><b class="t-md">拼车邀请</b>
+            <div class="t-xs t-3 num">CP240815003</div></div>
+          <span class="spacer"></span>
+          <span class="tag tag-hot">组队中</span>
+        </div>
+        <div class="ph-body">
+
+          <div class="ph-card" style="background:linear-gradient(120deg,#fff4ee,#fff)">
+            <div class="row">
+              <div class="f1">
+                <div class="t-xs t-3">你这 3 票预计节省</div>
+                <div class="t-xl b7 num t-hot">¥410</div>
+                <div class="t-xs t-3">单独发运合计 ¥2,790 → 分摊后 ¥2,380</div>
+              </div>
+              <div class="center">
+                <div class="t-xs t-3">距截单</div>
+                <div class="countdown mt4" data-end="" data-cls="hot"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ph-card">
+            <div class="row mb8"><span class="card-title-bar hot"></span><b class="t-sm">车厢装载示意</b>
+              <span class="spacer"></span><span class="t-xs t-3">17.5m 半挂 / 核载 35t</span></div>
+            <div id="mb-bed"></div>
+            <div class="row t-xs t-3 mt4"><span>已装 26.8t</span><span class="spacer"></span>
+              <span>满载率 <b class="t-hot">76.6%</b></span></div>
+            <div class="alert alert-hot mt8" style="padding:7px 9px;font-size:11px">
+              <svg class="ic ic-14"><use href="#i-lightning"/></svg>
+              <div>撮合引擎发现新票：<b>苏合建材 9.8t</b>（苏州吴江），加入后满载 <b>93.3%</b>，你再省 <b>¥132</b></div>
+            </div>
+          </div>
+
+          <div class="ph-card">
+            <div class="row mb4"><span class="card-title-bar"></span><b class="t-sm">同车成员（3 票 · 2 个卸点）</b></div>
+            <div class="m-mem">
+              <span class="m-dot" style="background:var(--brand)">1</span>
+              <div class="f1"><div class="b6">我的 · 热轧卷板 12.6t</div>
+                <div class="t-xs t-3">苏州吴中区越溪工业园</div></div>
+              <div class="right-txt"><div class="num b7">¥1,004</div><div class="t-xs t-ok">省 176</div></div>
+            </div>
+            <div class="m-mem">
+              <span class="m-dot" style="background:var(--warn)">2</span>
+              <div class="f1"><div class="b6">我的 · 角槽钢 5.6t</div>
+                <div class="t-xs t-3">苏州相城区黄埭镇 · 绕行 18km</div></div>
+              <div class="right-txt"><div class="num b7">¥614</div><div class="t-xs t-ok">省 106</div></div>
+            </div>
+            <div class="m-mem">
+              <span class="m-dot" style="background:var(--ok)">3</span>
+              <div class="f1"><div class="b6">我的 · 螺纹钢 8.4t</div>
+                <div class="t-xs t-3">常州武进区西太湖 · 绕行 42km</div></div>
+              <div class="right-txt"><div class="num b7">¥762</div><div class="t-xs t-ok">省 128</div></div>
+            </div>
+            <div class="note mt8" style="font-size:10.5px">
+              <b>隐私保护</b>：非本企业票据仅展示「品类 / 重量 / 卸货城市」，不展示对方单价、企业全称与采购金额。
+            </div>
+          </div>
+
+          <div class="ph-card">
+            <div class="row mb4"><span class="card-title-bar purple"></span><b class="t-sm">我的费用怎么算的</b></div>
+            <div class="m-fee"><span class="t-2">基础费（按重量 12.6/26.8）</span><span class="num b6">¥895</span></div>
+            <div class="m-fee"><span class="t-2">绕行费（专属绕行 0km）</span><span class="num b6">¥0</span></div>
+            <div class="m-fee"><span class="t-2">多点装卸费（1 个卸点）</span><span class="num b6">¥109</span></div>
+            <div class="divider" style="margin:6px 0"></div>
+            <div class="m-fee"><b>我应付</b><b class="num t-lg t-hot">¥1,004</b></div>
+            <div class="note mt8" style="font-size:10.5px">
+              <b>保护条款</b>：分摊价始终 ≤ 单独发运参考价 95%（¥1,121）；若成员退出导致费用上浮，系统自动重算并需你二次确认。
+            </div>
+          </div>
+          <div style="height:6px"></div>
+        </div>
+        <div class="m-bar">
+          <button class="btn btn-sm" style="flex:none">不拼了</button>
+          <button class="btn btn-hot btn-block"><svg class="ic ic-14"><use href="#i-check"/></svg>确认加入拼车（省 ¥410）</button>
+        </div>
+      </div>
+      <div class="phone-label">③ 拼车邀请 · 装载图 + 分摊算法透明化</div>
+    </div>
+
+    <!-- ================= 4. 竞价选车 ================= -->
+    <div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="ph-status"><span class="num">9:41</span><span class="spacer"></span><span class="t-xs t-2">5G</span></div>
+        <div class="ph-nav">
+          <svg class="ic ic-20 t-2"><use href="#i-arrowLeft"/></svg>
+          <div style="line-height:1.2"><b class="t-md">报价选车</b>
+            <div class="t-xs t-3 num">TD24081500267</div></div>
+          <span class="spacer"></span>
+          <span class="tag tag-warn">竞价中</span>
+        </div>
+        <div class="ph-body">
+
+          <div class="ph-card" style="background:var(--ink);color:#dbe4f5">
+            <div class="row">
+              <div class="f1">
+                <div class="t-sm b6" style="color:#fff">上海宝山 → 杭州萧山临江</div>
+                <div class="t-xs" style="color:#8b97b0">H型钢 15.2t / 26 支 · 17.5m 半挂 · 198km</div>
+              </div>
+              <div class="center">
+                <div class="t-xs" style="color:#8b97b0">剩余</div>
+                <div class="countdown mt4" data-end="" data-cls="danger"></div>
+              </div>
+            </div>
+            <div class="row mt8 t-xs" style="gap:14px;color:#8b97b0">
+              <span>参考价 <b class="num" style="color:#fff">¥2,560</b></span>
+              <span>封顶价 <b class="num" style="color:#ffb185">¥3,050</b></span>
+              <span>已报 <b class="num" style="color:#8fe3bb">7</b> 家</span>
+            </div>
+          </div>
+
+          <div class="m-seg" style="padding-bottom:0">
+            <span class="m-chip on">智能推荐</span><span class="m-chip">价格最低</span>
+            <span class="m-chip">时效最优</span><span class="m-chip">评分最高</span>
+          </div>
+
+          <div style="padding:8px 10px 0" id="mb-bids"></div>
+
+          <div class="ph-card" style="background:#fbfcfe;border:1px dashed var(--line)">
+            <div class="row"><svg class="ic ic-14 t-3"><use href="#i-info"/></svg>
+              <b class="t-xs t-2">关于承运责任</b></div>
+            <div class="t-xs t-3 mt4">
+              报价来自已接入的第三方运力平台，实际承运合同由该平台与司机签订；本平台提供信息聚合、状态跟踪与对账服务，
+              定标后 30 秒内自动撤回其余渠道报价。
+            </div>
+          </div>
+          <div style="height:6px"></div>
+        </div>
+        <div class="m-bar">
+          <div class="f1"><div class="t-xs t-3">已选 王建国 · 运帮</div>
+            <div class="num b7 t-lg">¥2,520</div></div>
+          <button class="btn btn-primary"><svg class="ic ic-14"><use href="#i-check"/></svg>确认定标</button>
+        </div>
+      </div>
+      <div class="phone-label">④ 报价选车 · 多渠道聚合 + 决策助手</div>
+    </div>
+
+    <!-- ================= 5. 运单跟踪 ================= -->
+    <div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="ph-status"><span class="num">9:41</span><span class="spacer"></span><span class="t-xs t-2">5G</span></div>
+        <div class="ph-nav">
+          <svg class="ic ic-20 t-2"><use href="#i-arrowLeft"/></svg>
+          <div style="line-height:1.2"><b class="t-md">运单跟踪</b>
+            <div class="t-xs t-3 num">WB24081300089</div></div>
+          <span class="spacer"></span>
+          <span class="tag tag-brand tag-dot">在途运输</span>
+        </div>
+        <div class="ph-body">
+
+          <div id="mb-map" style="margin:0"></div>
+
+          <div class="ph-card" style="margin-top:-14px;position:relative;z-index:5">
+            <div class="row">
+              <div class="avatar orange lg">张</div>
+              <div class="f1">
+                <div class="row gap6"><b class="t-sm">张德胜</b><span class="tag tag-purple">钢途专线</span></div>
+                <div class="t-xs t-3 num">沪D·9K2**4 · 17.5m 低平板</div>
+                <div class="row gap4 t-xs mt4"><svg class="ic ic-14 t-warn"><use href="#i-star"/></svg>
+                  <b class="num">5.0</b><span class="t-3">742 单 · 准时 99.4%</span></div>
+              </div>
+              <a class="btn btn-sm btn-line" href="#"><svg class="ic ic-14"><use href="#i-call"/></svg>联系</a>
+            </div>
+            <div class="note mt8" style="font-size:10.5px">
+              拨号使用平台虚拟号（AXB），司机真实号码不展示；通话记录留痕 90 天用于纠纷追溯。
+            </div>
+          </div>
+
+          <div class="ph-card">
+            <div class="row mb8">
+              <div class="f1"><div class="t-xs t-3">预计到达</div>
+                <div class="t-md b7">08-16 17:40 <span class="tag tag-ok" style="margin-left:4px">早到 20min</span></div></div>
+              <div class="center"><div class="t-xs t-3">已完成</div>
+                <div class="t-lg b7 num t-brand">68.8%</div></div>
+            </div>
+            <div class="pbar lg"><i class="brand" style="width:68.8%"></i></div>
+            <div class="row t-xs t-3 mt4"><span>上海宝山 · 已行 128km</span><span class="spacer"></span><span>余 58km · 杭州余杭</span></div>
+          </div>
+
+          <div class="ph-card">
+            <div class="row mb8"><span class="card-title-bar ok"></span><b class="t-sm">履约节点</b>
+              <span class="spacer"></span><span class="t-xs t-3">渠道回传 5min/次</span></div>
+            <div id="mb-nodes"></div>
+          </div>
+
+          <div class="ph-card">
+            <div class="row mb8"><span class="card-title-bar purple"></span><b class="t-sm">过磅与单据</b></div>
+            <div class="m-fee"><span class="t-2">发货净重</span><span class="num b6">24.38 t</span></div>
+            <div class="m-fee"><span class="t-2">订单重量</span><span class="num b6">24.50 t</span></div>
+            <div class="m-fee"><span class="t-2">亏吨</span><span class="num b6 t-ok">0.12 t（0.49%）正常</span></div>
+            <div class="row gap6 mt8">
+              <button class="btn btn-sm btn-block">查看磅单</button>
+              <button class="btn btn-sm btn-block">回单影像</button>
+              <button class="btn btn-sm btn-danger">异常上报</button>
+            </div>
+          </div>
+          <div style="height:6px"></div>
+        </div>
+      </div>
+      <div class="phone-label">⑤ 运单跟踪 · 地图 + 节点 + 磅差</div>
+    </div>
+
+    <!-- ================= 6. 我的 ================= -->
+    <div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="ph-status"><span class="num">9:41</span><span class="spacer"></span><span class="t-xs t-2">5G</span></div>
+        <div class="ph-body" style="background:var(--bg)">
+          <div class="m-my-hd">
+            <div class="row">
+              <div class="avatar lg" style="width:44px;height:44px;font-size:16px;background:rgba(255,255,255,.2)">陈</div>
+              <div class="f1">
+                <div class="row gap6"><b class="t-lg" style="color:#fff">陈志远</b>
+                  <span class="tag" style="background:rgba(255,255,255,.2);color:#fff">金牌货主 L4</span></div>
+                <div class="t-xs" style="color:#b9cdf5">宏远钢构 · 采购部 · 138****2201</div>
+              </div>
+              <svg class="ic ic-18" style="color:#b9cdf5"><use href="#i-settings"/></svg>
+            </div>
+            <div class="grid g3 mt12" style="gap:0;text-align:center">
+              <div><div class="t-lg b7 num" style="color:#fff">186</div><div class="t-xs" style="color:#b9cdf5">累计发运</div></div>
+              <div><div class="t-lg b7 num" style="color:#ffc9ad">79</div><div class="t-xs" style="color:#b9cdf5">拼车成功</div></div>
+              <div><div class="t-lg b7 num" style="color:#8fe3bb">¥12.6万</div><div class="t-xs" style="color:#b9cdf5">累计省运费</div></div>
+            </div>
+          </div>
+
+          <div style="margin:-12px 10px 0" class="card">
+            <div class="row" style="padding:11px 12px">
+              <svg class="ic ic-18 t-hot"><use href="#i-target"/></svg>
+              <div class="f1"><div class="t-sm b6">拼车等级权益</div>
+                <div class="t-xs t-3">L4：优先撮合 + 分摊费再降 2% + 专属调度</div></div>
+              <span class="t-xs t-brand">详情 ›</span>
+            </div>
+            <div style="padding:0 12px 12px">
+              <div class="pbar"><i class="hot" style="width:64%"></i></div>
+              <div class="row t-xs t-3 mt4"><span>L4 · 79 次</span><span class="spacer"></span><span>再 21 次升 L5</span></div>
+            </div>
+          </div>
+
+          <div class="m-sec" style="padding-top:12px"><span class="card-title-bar"></span>业务</div>
+          <div class="card" style="margin:6px 10px 0">
+            <div class="m-my-i"><div class="m-q-ic" style="width:30px;height:30px;border-radius:9px;background:var(--brand-1);color:var(--brand)">
+              <svg class="ic ic-18"><use href="#i-orders"/></svg></div>
+              <div class="f1 t-sm">我的运输需求</div><span class="tag">32</span><svg class="ic ic-14 t-4"><use href="#i-chevronRight"/></svg></div>
+            <div class="m-my-i"><div class="m-q-ic" style="width:30px;height:30px;border-radius:9px;background:var(--hot-1);color:var(--hot)">
+              <svg class="ic ic-18"><use href="#i-users"/></svg></div>
+              <div class="f1 t-sm">我的拼车组</div><span class="tag tag-hot">3 进行中</span><svg class="ic ic-14 t-4"><use href="#i-chevronRight"/></svg></div>
+            <div class="m-my-i"><div class="m-q-ic" style="width:30px;height:30px;border-radius:9px;background:var(--purple-1);color:var(--purple)">
+              <svg class="ic ic-18"><use href="#i-doc"/></svg></div>
+              <div class="f1 t-sm">磅单 / 回单归档</div><span class="tag">148</span><svg class="ic ic-14 t-4"><use href="#i-chevronRight"/></svg></div>
+            <div class="m-my-i"><div class="m-q-ic" style="width:30px;height:30px;border-radius:9px;background:var(--ok-1);color:var(--ok)">
+              <svg class="ic ic-18"><use href="#i-wallet"/></svg></div>
+              <div class="f1 t-sm">运费账单与分摊明细</div><span class="t-xs t-3">08 月</span><svg class="ic ic-14 t-4"><use href="#i-chevronRight"/></svg></div>
+            <div class="m-my-i"><div class="m-q-ic" style="width:30px;height:30px;border-radius:9px;background:var(--danger-1);color:var(--danger)">
+              <svg class="ic ic-18"><use href="#i-alert"/></svg></div>
+              <div class="f1 t-sm">我的异常工单</div><span class="tag tag-danger">2 处理中</span><svg class="ic ic-14 t-4"><use href="#i-chevronRight"/></svg></div>
+          </div>
+
+          <div class="m-sec" style="padding-top:12px"><span class="card-title-bar steel" style="background:var(--steel)"></span>设置</div>
+          <div class="card" style="margin:6px 10px 0">
+            <div class="m-my-i"><div class="f1 t-sm">默认收货地址与卸货能力</div>
+              <span class="t-xs t-3">6 个</span><svg class="ic ic-14 t-4"><use href="#i-chevronRight"/></svg></div>
+            <div class="m-my-i"><div class="f1 t-sm">拼车偏好（是否默认入池）</div>
+              <div class="switch on"></div></div>
+            <div class="m-my-i"><div class="f1 t-sm">推送提醒（撮合/定标/到货）</div>
+              <div class="switch on"></div></div>
+            <div class="m-my-i"><div class="f1 t-sm">授权与隐私设置</div>
+              <svg class="ic ic-14 t-4"><use href="#i-chevronRight"/></svg></div>
+          </div>
+          <div style="height:14px"></div>
+        </div>
+        <div class="ph-tabbar">
+          <div class="ph-tab"><svg class="ic ic-20"><use href="#i-dashboard"/></svg><span>首页</span></div>
+          <div class="ph-tab"><svg class="ic ic-20"><use href="#i-orders"/></svg><span>需求</span></div>
+          <div class="ph-tab"><svg class="ic ic-20"><use href="#i-users"/></svg><span>拼车</span></div>
+          <div class="ph-tab on"><svg class="ic ic-20"><use href="#i-user"/></svg><span>我的</span></div>
+        </div>
+      </div>
+      <div class="phone-label">⑥ 我的 · 拼车等级权益与账单入口</div>
+    </div>
+
+  </div>
+
+  <!-- ============ 移动端设计说明 ============ -->
+  <div class="grid g3 mt16">
+    <div class="card">
+      <div class="card-hd"><span class="card-title-bar hot"></span><h3>推送触点设计</h3></div>
+      <div class="card-bd" style="padding-top:12px">
+        <table class="tb compact">
+          <thead><tr><th>触点</th><th>渠道</th><th>时限要求</th></tr></thead>
+          <tbody>
+            <tr><td>拼车候选生成</td><td>App Push + 公众号</td><td class="t-hot b6">即时</td></tr>
+            <tr><td>拼车即将截单</td><td>Push + 短信</td><td class="t-hot b6">截单前 60min</td></tr>
+            <tr><td>成员退出需重算</td><td>Push（强提醒）</td><td class="t-danger b6">即时 + 30min 内确认</td></tr>
+            <tr><td>首条报价到达</td><td>Push</td><td>即时</td></tr>
+            <tr><td>竞价即将结束</td><td>Push + 短信</td><td>结束前 15min</td></tr>
+            <tr><td>装货完成 / 已过磅</td><td>Push</td><td>渠道回传后 1min</td></tr>
+            <tr><td>ETA 风险 / 在途停滞</td><td>Push + 电话（高级）</td><td class="t-danger b6">超阈值即时</td></tr>
+            <tr><td>签收与回单回传</td><td>Push + 公众号模板</td><td>2h 内</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title-bar"></span><h3>移动端能力边界</h3></div>
+      <div class="card-bd">
+        <div class="kv-box mb8">
+          <div class="t-sm b6 t-ok mb4">✓ 移动端可做</div>
+          <div class="t-xs t-2" style="line-height:1.9">
+            确认 / 拒绝拼车邀请 · 查看分摊明细 · 报价定标（含限额审批）· 在途与 ETA 查看 ·
+            虚拟号联系司机 · 异常上报与拍照 · 回单磅单查看与签收确认 · 服务评价
+          </div>
+        </div>
+        <div class="kv-box">
+          <div class="t-sm b6 t-danger mb4">✗ 移动端不做（回 PC）</div>
+          <div class="t-xs t-2" style="line-height:1.9">
+            批量导入与批量发运 · 撮合权重调参与人工组队 · 渠道分发策略配置 ·
+            对账差异核销 · 报表钻取与导出 · 权限与组织管理
+          </div>
+        </div>
+        <div class="note mt8">
+          <b>离线与弱网</b>：列表本地缓存 5 分钟，轨迹拉取失败自动降级为「最近节点 + 上次位置 + 数据延迟提示」，
+          禁止在弱网下静默失败导致货主误判在途状态。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title-bar purple"></span><h3>关键埋点（拼车漏斗）</h3></div>
+      <div class="card-bd">
+        <div id="mb-funnel"></div>
+        <div class="note mt12">
+          北极星指标：<b>入池率</b> → <b>成组率</b> → <b>满载率</b> → <b>单吨运费降幅</b>。
+          移动端重点优化「邀请曝光 → 确认加入」这一步，当前 78.4%，流失主因为「担心到货变慢」，
+          故在邀请页显式给出各卸点预计到货时间与延迟承诺。
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/mock.js"></script>
+<script>
+ZC.shell({
+  active: 'mobile-buyer',
+  title: '货主移动端 H5',
+  desc: '微信 / App 内嵌 · 6 屏核心链路',
+  wide: true,
+  actions: '<span class="tag tag-brand"><svg class="ic ic-14"><use href="#i-phone"/></svg>375 × 812 @2x</span>'
+});
+var M = MOCK;
+
+/* ---- 倒计时（差异化时长） ---- */
+var cds = document.querySelectorAll('.countdown');
+[3.6, 3.6, 0.43].forEach(function (h, i) { if (cds[i]) cds[i].dataset.end = Date.now() + h * 3600 * 1000; });
+ZC.countdown('.countdown');
+
+/* ---- 首页在途运单 ---- */
+document.getElementById('mb-wb').innerHTML = ['WB24081300089', 'WB24081400156', 'WB24081500311'].map(function (no) {
+  var w = M.wb(no), pct = Math.round(w.done / w.dist * 100);
+  return '<div class="m-li" style="padding:11px 12px;border-bottom:1px solid var(--line-2)">' +
+    '<div class="f1">' +
+      '<div class="row gap6"><b class="t-sm">' + w.fromCity + ' → ' + w.toCity + '</b>' + ZC.st(w.status) +
+        (w.pooled ? '<span class="tag tag-hot">拼</span>' : '') + '</div>' +
+      '<div class="t-xs t-3 mt4 num">' + w.no + ' · ' + w.plate + ' · ' + w.weight + 't ' + w.catName.slice(0, 6) + '</div>' +
+      '<div class="pbar mt8"><i class="' + (w.etaRisk ? 'warn' : 'brand') + '" style="width:' + Math.max(pct, 3) + '%"></i></div>' +
+      '<div class="row t-xs mt4"><span class="t-3">已行 ' + w.done + '/' + w.dist + 'km</span><span class="spacer"></span>' +
+        '<span class="' + (w.etaRisk ? 't-warn b6' : 't-3') + '">ETA ' + w.eta + (w.etaRisk ? ' 有风险' : '') + '</span></div>' +
+    '</div>' +
+    '<svg class="ic ic-18 t-4" style="align-self:center"><use href="#i-chevronRight"/></svg></div>';
+}).join('');
+
+/* ---- 待发运订单卡片 ---- */
+document.getElementById('mb-po').innerHTML = M.purchaseOrders.filter(function (p) { return !p.converted; })
+  .slice(0, 5).map(function (p, i) {
+    var c = M.cat(p.cat), sel = i < 3;
+    return '<div class="ph-card' + (sel ? ' m-mine' : '') + '" style="' + (sel ? 'border:1px solid var(--brand-2)' : '') + '">' +
+      '<div class="row top">' +
+        '<label class="check" style="margin-top:1px"><input type="checkbox"' + (sel ? ' checked' : '') + '></label>' +
+        '<div class="f1">' +
+          '<div class="row gap6"><span class="tag" style="background:' + c.color + '18;color:' + c.color + '">' + c.name + '</span>' +
+            '<b class="t-sm num">' + p.weight + 't</b>' +
+            (p.canPool ? '<span class="tag tag-hot">可拼</span>' : '<span class="tag tag-steel">整车</span>') + '</div>' +
+          '<div class="t-xs t-3 mt4">' + p.spec + '</div>' +
+          '<div class="row t-xs mt4 gap4"><svg class="ic ic-14 t-brand"><use href="#i-warehouse"/></svg>' +
+            '<span class="t-2">' + M.wh(p.wh).city + ' · ' + M.wh(p.wh).name.split('·')[1] + '</span>' +
+            '<svg class="ic ic-14 t-4"><use href="#i-arrowRight"/></svg>' +
+            '<span class="t-2 ell">' + p.destCity + p.dest.replace(p.destCity, '') + '</span></div>' +
+          '<div class="row t-xs t-3 mt4"><span class="num">' + p.no + '</span><span class="spacer"></span>' +
+            '<span>提货 ' + p.ready + '</span></div>' +
+        '</div>' +
+      '</div></div>';
+  }).join('');
+
+/* ---- 车厢装载 ---- */
+var g = M.grp('CP240815003');
+ZC.truckBed('#mb-bed', {
+  capacity: g.cap,
+  segs: g.members.map(function (m) { return { name: M.cat(m.cat).name, weight: m.weight, label: m.weight + 't' }; })
+});
+
+/* ---- 报价列表 ---- */
+document.getElementById('mb-bids').innerHTML = M.bids.slice(0, 4).map(function (b, i) {
+  var ch = M.ch(b.ch), over = b.price > 3050;
+  return '<div class="m-bid' + (i === 0 ? ' rec' : '') + '">' +
+    (i === 0 ? '<span class="ribbon">推荐 ' + b.rec + ' 分</span>' : '') +
+    '<div class="row top">' +
+      '<div class="avatar ' + (i % 2 ? 'steel' : 'orange') + '" style="margin-top:2px">' + b.driver.charAt(0) + '</div>' +
+      '<div class="f1">' +
+        '<div class="row gap6"><b class="t-sm">' + b.driver + '</b>' +
+          '<span class="tag" style="background:' + ch.color + '18;color:' + ch.color + '">' + ch.short + '</span>' +
+          (b.tag ? '<span class="tag ' + (b.tag === '最低价' ? 'tag-ok' : b.tag === '时效最优' ? 'tag-info' : 'tag-hot') + '">' + b.tag + '</span>' : '') + '</div>' +
+        '<div class="t-xs t-3 mt4 num">' + b.plate + ' · ' + b.vt + '</div>' +
+        '<div class="row t-xs gap4 mt4"><svg class="ic ic-14 t-warn"><use href="#i-star"/></svg>' +
+          '<b class="num">' + b.score + '</b><span class="t-3">' + b.cnt + ' 单 · 准时 ' + ZC.pct(b.ontime, 1) + '</span></div>' +
+      '</div>' +
+      '<div class="right-txt" style="flex:none">' +
+        '<div class="m-price ' + (over ? 't-danger' : i === 0 ? 't-hot' : '') + '">¥' + ZC.money(b.price) + '</div>' +
+        '<div class="t-xs t-3">¥' + (b.price / 15.2).toFixed(0) + '/吨</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="row t-xs mt8" style="gap:10px;padding-top:8px;border-top:1px dashed var(--line-2)">' +
+      '<span class="t-3">提货 <b class="t-2">' + b.etaPick.slice(6) + '</b></span>' +
+      '<span class="t-3">到货 <b class="t-2">' + b.etaArr.slice(6) + '</b></span>' +
+      '<span class="spacer"></span>' +
+      '<span class="t-4">报价 ' + b.valid + ' 分钟前</span></div>' +
+    (b.note ? '<div class="t-xs t-3 mt4">“' + b.note + '”</div>' : '') +
+    '</div>';
+}).join('');
+
+/* ---- 运单地图 ---- */
+var w = M.wb('WB24081300089');
+ZC.map('#mb-map', {
+  height: 176, tools: false, route: w.route, plan: w.plan,
+  truck: { x: w.truck.x, y: w.truck.y, plate: w.plate, pct: '68.8%' },
+  nodes: [
+    { x: 64, y: 34, type: 'wh', name: '上海宝山' },
+    { x: 30, y: 66, type: 'dest', name: '杭州余杭' }
+  ]
+});
+
+/* ---- 履约节点（竖向） ---- */
+document.getElementById('mb-nodes').innerHTML = w.nodes.map(function (n, i, arr) {
+  var cls = n.s === 'done' ? 'done' : n.s === 'now' ? 'now' : '';
+  return '<div class="m-node ' + cls + '">' +
+    '<div class="bar"><i class="dot"></i>' + (i < arr.length - 1 ? '<i class="ln"></i>' : '') + '</div>' +
+    '<div class="bd"><div class="t-sm ' + (cls ? 'b6' : 't-3') + '">' + n.n +
+      (n.s === 'now' ? ' <span class="tag tag-brand" style="height:17px">当前</span>' : '') + '</div>' +
+    '<div class="t-xs t-3 num">' + (n.t || '—') + '</div></div></div>';
+}).join('');
+
+/* ---- 埋点漏斗 ---- */
+ZC.hbar('#mb-funnel', {
+  items: [
+    { name: '邀请曝光', value: 100, text: '1,286 次' },
+    { name: '点开详情', value: 91.2, text: '1,173 · 91.2%' },
+    { name: '查看分摊', value: 84.6, text: '1,088 · 84.6%' },
+    { name: '确认加入', value: 78.4, text: '1,008 · 78.4%' },
+    { name: '成功成组', value: 66.1, text: '850 · 66.1%' },
+    { name: '完成履约', value: 64.3, text: '827 · 64.3%' }
+  ]
+});
+</script>
+</body>
+</html>

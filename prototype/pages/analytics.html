@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>经营数据分析</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+</head>
+<body>
+<div id="page">
+
+  <div class="filter-bar mb12">
+    <span class="t-xs t-3">时间范围</span>
+    <div class="seg"><span class="seg-i">今日</span><span class="seg-i on">近 11 天</span><span class="seg-i">本月</span><span class="seg-i">本季</span><span class="seg-i">自定义</span></div>
+    <span class="vline" style="height:18px"></span>
+    <span class="t-xs t-3">维度</span>
+    <span class="chip on" data-toggle>全部线路</span><span class="chip" data-toggle>华东</span>
+    <span class="chip" data-toggle>华南</span><span class="chip" data-toggle>华北</span>
+    <span class="vline" style="height:18px"></span>
+    <span class="chip" data-toggle>仅拼车</span><span class="chip" data-toggle>仅整车</span>
+    <span class="spacer"></span>
+    <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-download"/></svg>导出报表</button>
+    <a class="btn btn-sm btn-primary" href="bigscreen.html" target="_blank"><svg class="ic ic-14"><use href="#i-monitor"/></svg>调度大屏</a>
+  </div>
+
+  <!-- 北极星 -->
+  <div class="card mb12">
+    <div class="card-hd">
+      <i class="card-title-bar hot"></i><h3>北极星指标：拼车成单率 × 单吨运费下降幅度</h3>
+      <span class="t-3 t-xs">拼车是平台唯一不可被第三方复制的价值点</span>
+    </div>
+    <div class="card-bd">
+      <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr)) 2fr;gap:14px">
+        <div class="kv-box"><div class="t-xs t-3">入池率</div>
+          <div class="row" style="gap:4px"><b class="num" style="font-size:22px">62.5%</b>
+            <span class="trend up"><svg class="ic ic-14"><use href="#i-trendUp"/></svg>8.2pt</span></div>
+          <div class="pbar mt4"><i class="hot" style="width:62.5%"></i></div>
+          <div class="t-xs t-3 mt4">目标 ≥ 60% ✓</div></div>
+        <div class="kv-box"><div class="t-xs t-3">成组率</div>
+          <div class="row" style="gap:4px"><b class="num" style="font-size:22px">71.2%</b>
+            <span class="trend up"><svg class="ic ic-14"><use href="#i-trendUp"/></svg>5.4pt</span></div>
+          <div class="pbar mt4"><i class="hot" style="width:71.2%"></i></div>
+          <div class="t-xs t-3 mt4">目标 ≥ 70% ✓</div></div>
+        <div class="kv-box"><div class="t-xs t-3">平均满载率</div>
+          <div class="row" style="gap:4px"><b class="num" style="font-size:22px">90.2%</b>
+            <span class="trend up"><svg class="ic ic-14"><use href="#i-trendUp"/></svg>11.3pt</span></div>
+          <div class="pbar mt4"><i class="ok" style="width:90.2%"></i></div>
+          <div class="t-xs t-3 mt4">目标 ≥ 88% ✓</div></div>
+        <div class="kv-box" style="background:var(--hot-1);border-color:#ffd4bd"><div class="t-xs" style="color:#c04a17">单吨运费下降率</div>
+          <div class="row" style="gap:4px"><b class="num t-hot" style="font-size:22px">27.1%</b>
+            <span class="trend up"><svg class="ic ic-14"><use href="#i-trendUp"/></svg>4.6pt</span></div>
+          <div class="pbar mt4"><i class="hot" style="width:77%"></i></div>
+          <div class="t-xs mt4" style="color:#c04a17">目标区间 15%~35% ✓</div></div>
+        <div>
+          <div class="t-xs t-3 mb4">满载率与单吨运费的关系（每提升 10pt 满载率 ≈ 单吨降 8.4 元）</div>
+          <div id="c-rel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g6 mb12" id="kpis"></div>
+
+  <div class="grid g2 mb12" style="gap:12px">
+    <div class="card">
+      <div class="card-hd"><i class="card-title-bar"></i><h3>需求量与成交量趋势</h3>
+        <span class="t-3 t-xs">单 · 近 11 天</span></div>
+      <div class="card-bd"><div id="c1"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><i class="card-title-bar hot"></i><h3>单吨运费：整车 vs 拼车</h3>
+        <span class="t-3 t-xs">元/吨</span></div>
+      <div class="card-bd"><div id="c2"></div></div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin-bottom:12px">
+    <div class="card">
+      <div class="card-hd"><i class="card-title-bar purple"></i><h3>发运吨位与拼车占比</h3>
+        <span class="t-3 t-xs">吨 · 堆叠</span></div>
+      <div class="card-bd"><div id="c3"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><i class="card-title-bar ok"></i><h3>线路 TOP 8</h3>
+        <span class="t-3 t-xs">按成交单量</span></div>
+      <div class="card-bd" style="padding:14px 16px"><div id="c4"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><i class="card-title-bar"></i><h3>品类结构</h3>
+        <span class="t-3 t-xs">按发运吨位</span></div>
+      <div class="card-bd" style="padding:14px"><div id="c5"></div></div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr 1.2fr;gap:12px;margin-bottom:12px">
+    <div class="card">
+      <div class="card-hd"><i class="card-title-bar warn"></i><h3>首报价时长分布</h3>
+        <span class="t-3 t-xs">分钟 · 按下单时段</span></div>
+      <div class="card-bd"><div id="c6"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><i class="card-title-bar danger"></i><h3>渠道履约对比</h3>
+        <span class="t-3 t-xs">准时率 %</span></div>
+      <div class="card-bd" style="padding:14px 16px"><div id="c7"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><i class="card-title-bar purple"></i><h3>线路 × 品类 需求热力</h3>
+        <span class="t-3 t-xs">单量密度，用于识别高价值拼车桶</span></div>
+      <div class="card-bd" style="padding:14px"><div id="c8"></div></div>
+    </div>
+  </div>
+
+  <!-- 线路明细 -->
+  <div class="card">
+    <div class="card-hd">
+      <i class="card-title-bar"></i><h3>线路经营明细</h3>
+      <span class="t-3 t-xs">识别可拼车潜力线路：小票占比高 + 单量大 + 满载率低</span>
+      <div class="right">
+        <div class="seg"><span class="seg-i on">按单量</span><span class="seg-i">按拼车潜力</span><span class="seg-i">按毛利</span></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="tb">
+        <thead><tr><th>线路</th><th class="r">里程</th><th class="r">单量</th><th class="r">吨位</th>
+          <th class="r">整车均价(元/吨)</th><th class="r">拼车均价(元/吨)</th><th class="r">降幅</th>
+          <th class="r">小票占比(&lt;20t)</th><th class="r">入池率</th><th class="r">平均满载率</th>
+          <th class="r">覆盖渠道</th><th>拼车潜力</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({
+  active: 'analytics', title: '经营数据分析', desc: '规模 / 效率 / 拼车 / 履约 / 体验 五类指标',
+  role: { name: '王运营', desc: '平台运营 · 数据分析', abbr: '王', color: 'green' }
+});
+var M = MOCK, C = M.chart;
+
+var KPI = [
+  { l: '需求单量', v: '571', u: '单', s: '日均 51.9 单', t: 'up', d: '18.4%' },
+  { l: '成交单量', v: '520', u: '单', s: '成交率 91.1%', t: 'up', d: '16.2%' },
+  { l: '发运吨位', v: '16,102', u: '吨', s: '日均 1,464 吨', t: 'up', d: '21.6%' },
+  { l: '运费流水（GMV）', v: '138.6', u: '万元', s: '客单 ¥2,665', t: 'up', d: '12.8%' },
+  { l: '平均首报价时长', v: '14', u: '分钟', s: 'P90 28 分钟', t: 'down', d: '22.2%' },
+  { l: '流标率', v: '4.6', u: '%', s: '全部经加价救回', t: 'down', d: '1.8pt' }
+];
+document.getElementById('kpis').innerHTML = KPI.map(function (k, i) {
+  return '<div class="kpi"><div class="kpi-label">' + k.l + '</div>' +
+    '<div class="kpi-val">' + k.v + '<span class="kpi-unit">' + k.u + '</span></div>' +
+    '<div class="kpi-sub">' + k.s + ' <span class="trend ' + k.t + '">' +
+    ZC.icon(k.t === 'up' ? 'trendUp' : 'trendDown', 'ic-14') + k.d + '</span></div></div>';
+}).join('');
+
+ZC.draw(function () {
+  ZC.line('#c-rel', {
+    height: 96, legend: false, labels: ['60%', '65%', '70%', '75%', '80%', '85%', '90%', '95%'], dots: true,
+    series: [{ name: '单吨运费', data: [102, 97.6, 93.4, 89.2, 84.8, 80.6, 76.2, 72.0], color: '#ff6b2c' }]
+  });
+  ZC.line('#c1', {
+    height: 226, labels: C.days,
+    series: [
+      { name: '需求量', data: C.demandCnt, color: '#1b5af5' },
+      { name: '成交量', data: C.dealCnt, color: '#0fa968' },
+      { name: '入池量', data: C.poolCnt, color: '#ff6b2c' }
+    ]
+  });
+  ZC.line('#c2', {
+    height: 226, labels: C.days,
+    series: [
+      { name: '整车直发', data: C.freightPerTon, color: '#1b5af5' },
+      { name: '拼车合并', data: C.poolFreightPerTon, color: '#ff6b2c' }
+    ]
+  });
+  ZC.bar('#c3', {
+    height: 226, stack: true, labels: C.days,
+    series: [
+      { name: '整车吨位', data: C.tons.map(function (t, i) { return Math.round(t * (1 - (0.2 + i * 0.012))); }), color: '#1b5af5' },
+      { name: '拼车吨位', data: C.tons.map(function (t, i) { return Math.round(t * (0.2 + i * 0.012)); }), color: '#ff6b2c' }
+    ]
+  });
+  ZC.hbar('#c4', { rank: true, thin: true, items: M.routeTop });
+  ZC.donut('#c5', {
+    size: 132, thick: 19, center: '16.1k', centerSub: '吨',
+    items: [
+      { name: '热轧卷板', value: 4820, color: '#ff6b2c' },
+      { name: '螺纹钢', value: 3640, color: '#1b5af5' },
+      { name: '中厚板', value: 2480, color: '#64748b' },
+      { name: 'H型钢/角槽钢', value: 2160, color: '#0fa968' },
+      { name: '冷轧/镀锌', value: 1780, color: '#0ea5e9' },
+      { name: '其他', value: 1222, color: '#7c5cfc' }
+    ]
+  });
+  ZC.bar('#c6', {
+    height: 208, legend: false, labels: C.hours,
+    series: [{ name: '首报价时长(min)', data: C.bidSpeed, color: '#f59e0b' }]
+  });
+  ZC.hbar('#c7', {
+    thin: true, items: M.channelStats.slice().sort(function (a, b) { return b.ontime - a.ontime; }).map(function (c) {
+      return { name: c.name, value: c.ontime * 100, text: ZC.pct(c.ontime), color: M.ch(c.code).color };
+    })
+  });
+  ZC.heat('#c8', {
+    cols: ['热轧卷', '螺纹钢', '中厚板', 'H型钢', '冷轧', '镀锌', '管材'],
+    rows: [
+      { name: '无锡→苏州', data: [42, 38, 18, 24, 12, 8, 6] },
+      { name: '上海→杭州', data: [36, 22, 26, 20, 18, 14, 4] },
+      { name: '无锡→常州', data: [28, 34, 12, 18, 6, 4, 8] },
+      { name: '上海→宁波', data: [22, 16, 14, 12, 16, 22, 6] },
+      { name: '佛山→广州', data: [18, 26, 10, 22, 4, 6, 4] },
+      { name: '天津→沧州', data: [14, 18, 16, 8, 6, 2, 18] }
+    ]
+  });
+});
+
+/* 线路明细 */
+var R = [
+  { r: '无锡 → 苏州', d: 86, n: 186, t: 3820, a: 96.4, b: 72.8, small: 0.68, pool: 0.74, fill: 0.92, ch: 5 },
+  { r: '上海 → 杭州', d: 198, n: 152, t: 3260, a: 92.2, b: 71.4, small: 0.52, pool: 0.61, fill: 0.89, ch: 5 },
+  { r: '无锡 → 常州', d: 62, n: 128, t: 2410, a: 88.6, b: 68.2, small: 0.72, pool: 0.78, fill: 0.94, ch: 4 },
+  { r: '上海 → 宁波', d: 226, n: 114, t: 2180, a: 104.8, b: 82.6, small: 0.58, pool: 0.55, fill: 0.84, ch: 4 },
+  { r: '佛山 → 广州', d: 46, n: 96, t: 1640, a: 76.2, b: 61.4, small: 0.74, pool: 0.42, fill: 0.79, ch: 3 },
+  { r: '天津 → 沧州', d: 128, n: 78, t: 1420, a: 94.6, b: 76.8, small: 0.66, pool: 0.48, fill: 0.82, ch: 3 },
+  { r: '无锡 → 南通', d: 148, n: 64, t: 1180, a: 98.2, b: 80.4, small: 0.44, pool: 0.36, fill: 0.86, ch: 4 },
+  { r: '上海 → 嘉兴', d: 112, n: 52, t: 940, a: 90.8, b: 74.2, small: 0.62, pool: 0.66, fill: 0.90, ch: 4 }
+];
+document.getElementById('tb').innerHTML = R.map(function (x) {
+  var drop = (x.a - x.b) / x.a;
+  /* 拼车潜力 = 小票占比 × 单量权重 × (1 - 入池率) */
+  var pot = x.small * (x.n / 186) * (1 - x.pool);
+  var lvl = pot > 0.28 ? ['tag-danger', '极高'] : pot > 0.18 ? ['tag-warn', '高'] : pot > 0.1 ? ['tag-info', '中'] : ['tag-ok', '已充分'];
+  return '<tr><td><b>' + x.r + '</b></td>' +
+    '<td class="r num">' + x.d + ' km</td>' +
+    '<td class="r num b6">' + x.n + '</td>' +
+    '<td class="r num">' + ZC.money(x.t) + '</td>' +
+    '<td class="r num">' + x.a.toFixed(1) + '</td>' +
+    '<td class="r num t-hot b6">' + x.b.toFixed(1) + '</td>' +
+    '<td class="r"><span class="tag tag-ok">-' + ZC.pct(drop, 1) + '</span></td>' +
+    '<td class="r num">' + ZC.pct(x.small, 0) + '</td>' +
+    '<td class="r"><span class="num">' + ZC.pct(x.pool, 0) + '</span>' +
+      '<div class="pbar" style="width:52px;margin-left:auto;margin-top:3px"><i class="hot" style="width:' + (x.pool * 100) + '%"></i></div></td>' +
+    '<td class="r num ' + (x.fill >= .88 ? 't-ok' : 't-warn') + '">' + ZC.pct(x.fill, 0) + '</td>' +
+    '<td class="r num">' + x.ch + '</td>' +
+    '<td><span class="tag ' + lvl[0] + '">' + lvl[1] + '</span></td></tr>';
+}).join('');
+</script>
+</body>
+</html>

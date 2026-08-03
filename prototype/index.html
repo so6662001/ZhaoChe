@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>找车 ZhaoChe · 钢铁物流信息整合平台 原型总览</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+<style>
+  body { background: #f4f6fa; }
+  .ov-wrap { max-width: 1400px; margin: 0 auto; padding: 0 24px 48px; }
+  .ov-hero { position: relative; overflow: hidden; color: #fff; padding: 40px 0 46px; margin-bottom: 26px;
+    background: radial-gradient(900px 380px at 88% -20%, rgba(255,107,44,.42), transparent 62%),
+                linear-gradient(120deg, #0d1424, #16305f 50%, #1b5af5 140%); }
+  .ov-hero::after { content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 38px 38px; }
+  .ov-hero-in { position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+  .ov-logo { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #4e83ff, #1b5af5 55%, #ff6b2c 145%); box-shadow: 0 6px 20px rgba(27,90,245,.5); }
+  .ov-t1 { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
+  .ov-t2 { font-size: 14px; color: #b9cdf5; margin-top: 6px; max-width: 780px; line-height: 1.8; }
+  .ov-stat { display: flex; gap: 34px; flex-wrap: wrap; margin-top: 26px; }
+  .ov-stat .v { font-size: 27px; font-weight: 800; font-family: var(--mono); letter-spacing: -1px; }
+  .ov-stat .l { font-size: 11.5px; color: #93a9d6; letter-spacing: .4px; }
+  .ov-chain { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 24px; }
+  .ov-node { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 8px;
+    padding: 7px 12px; font-size: 12px; font-weight: 500; }
+  .ov-node.hot { background: rgba(255,107,44,.28); border-color: rgba(255,150,100,.55); }
+  .ov-sec { display: flex; align-items: center; gap: 10px; margin: 28px 0 12px; }
+  .ov-sec h2 { font-size: 17px; }
+  .ov-sec .bar { width: 4px; height: 18px; border-radius: 3px; background: var(--brand); }
+  .ov-sec .bar.hot { background: var(--hot); } .ov-sec .bar.ok { background: var(--ok); }
+  .ov-sec .bar.purple { background: var(--purple); } .ov-sec .bar.steel { background: var(--steel); }
+  .ov-sec .sub { font-size: 12px; color: var(--text-3); }
+  .pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(288px, 1fr)); gap: 12px; }
+  .pcard { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 14px 15px;
+    box-shadow: var(--sh-1); display: block; position: relative; transition: all .16s; overflow: hidden; }
+  .pcard:hover { box-shadow: var(--sh-2); transform: translateY(-2px); border-color: var(--brand-2); }
+  .pcard-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--brand-1); color: var(--brand); flex: none; }
+  .pcard-ic.hot { background: var(--hot-1); color: var(--hot); }
+  .pcard-ic.ok { background: var(--ok-1); color: var(--ok); }
+  .pcard-ic.purple { background: var(--purple-1); color: var(--purple); }
+  .pcard-ic.warn { background: var(--warn-1); color: var(--warn); }
+  .pcard-ic.danger { background: var(--danger-1); color: var(--danger); }
+  .pcard-ic.steel { background: #eef1f5; color: var(--steel); }
+  .pcard-ic.info { background: var(--info-1); color: var(--info); }
+  .pcard h4 { font-size: 13.8px; }
+  .pcard p { margin: 8px 0 0; font-size: 11.8px; color: var(--text-3); line-height: 1.75; }
+  .pcard .kws { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 9px; }
+  .pcard .kw { font-size: 10.5px; background: #f4f6fa; color: var(--text-2); border-radius: 4px; padding: 1px 6px; }
+  .doc-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 15px 16px;
+    box-shadow: var(--sh-1); display: flex; gap: 12px; }
+  .doc-card:hover { box-shadow: var(--sh-2); border-color: var(--brand-2); }
+  .ov-foot { text-align: center; color: var(--text-4); font-size: 11.5px; margin-top: 34px; line-height: 2; }
+</style>
+</head>
+<body>
+
+<div class="ov-hero">
+  <div class="ov-hero-in">
+    <div class="row">
+      <div class="ov-logo"><svg class="ic ic-24" style="color:#fff"><use href="#i-truck"/></svg></div>
+      <div>
+        <div class="ov-t1">找车 ZhaoChe</div>
+        <div style="font-size:11.5px;color:#93a9d6;letter-spacing:2.4px;margin-top:-2px">STEEL LOGISTICS INFORMATION HUB</div>
+      </div>
+      <span class="spacer"></span>
+      <a class="btn" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24);color:#fff" href="pages/bigscreen.html" target="_blank">
+        <svg class="ic ic-14"><use href="#i-monitor"/></svg>调度指挥大屏</a>
+      <a class="btn btn-hot" href="pages/login.html">
+        <svg class="ic ic-14"><use href="#i-arrowRight"/></svg>进入原型</a>
+    </div>
+
+    <div class="ov-t2">
+      面向<b style="color:#fff">钢贸现货交易</b>场景的第三方物流信息整合平台原型。采购员在现货平台成交后，订单同步为运输需求，
+      平台完成<b style="color:#ffc9ad">小票拼车撮合</b>，再统一分发至已接入的<b style="color:#fff">第三方运力平台</b>竞价接单，
+      并把分散在各渠道的接单状态、在途轨迹、磅单回单、异常与账单收敛为一套标准数据。
+      <b style="color:#fff">平台不自营车队、不签运输合同、不碰运费资金</b>，只做信息标准化、拼车撮合、可视化与对账。
+    </div>
+
+    <div class="ov-chain">
+      <span class="ov-node">现货交易成交</span>
+      <svg class="ic ic-14" style="color:#7b91c4"><use href="#i-arrowRight"/></svg>
+      <span class="ov-node">订单同步 / 发布运输需求</span>
+      <svg class="ic ic-14" style="color:#7b91c4"><use href="#i-arrowRight"/></svg>
+      <span class="ov-node hot">拼车撮合成组 <b>（差异化核心）</b></span>
+      <svg class="ic ic-14" style="color:#7b91c4"><use href="#i-arrowRight"/></svg>
+      <span class="ov-node">多渠道分发竞价</span>
+      <svg class="ic ic-14" style="color:#7b91c4"><use href="#i-arrowRight"/></svg>
+      <span class="ov-node">定标派车</span>
+      <svg class="ic ic-14" style="color:#7b91c4"><use href="#i-arrowRight"/></svg>
+      <span class="ov-node">全链路跟踪 / 磅单回单</span>
+      <svg class="ic ic-14" style="color:#7b91c4"><use href="#i-arrowRight"/></svg>
+      <span class="ov-node">对账与评价</span>
+    </div>
+
+    <div class="ov-stat">
+      <div><div class="v" style="color:#fff">21</div><div class="l">高保真页面</div></div>
+      <div><div class="v" style="color:#ffc9ad">4</div><div class="l">设计文档</div></div>
+      <div><div class="v" style="color:#8fe3bb">6</div><div class="l">接入运力渠道（模拟）</div></div>
+      <div><div class="v" style="color:#57d9ff">0</div><div class="l">外部依赖 · 纯静态离线可跑</div></div>
+      <div><div class="v" style="color:#fff">8</div><div class="l">角色视图</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov-wrap">
+
+  <!-- ============ 设计文档 ============ -->
+  <div class="ov-sec"><span class="bar steel"></span><h2>一、规划与设计文档</h2>
+    <span class="sub">先想清业务再画页面：边界、状态机、算法、数据模型</span></div>
+  <div class="grid g4">
+    <a class="doc-card" href="../docs/01-业务与产品规划.md">
+      <div class="pcard-ic"><svg class="ic ic-18"><use href="#i-file"/></svg></div>
+      <div class="f1"><h4>01 业务与产品规划</h4>
+        <p style="margin-top:6px">业务痛点、平台边界与不做什么、8 类角色权限、主流程与分支流程、三套状态机、功能清单 MoSCoW、钢铁行业专属规则、商业模式与 KPI。</p></div>
+    </a>
+    <a class="doc-card" href="../docs/02-拼车撮合引擎设计.md">
+      <div class="pcard-ic hot"><svg class="ic ic-18"><use href="#i-magic"/></svg></div>
+      <div class="f1"><h4>02 拼车撮合引擎设计</h4>
+        <p style="margin-top:6px">6 种拼车形态、硬约束/软约束体系、分桶→过滤→候选生成→打分→成组→路径排序算法、满载率定义、三段式费用分摊与保护条款、退出与重组。</p></div>
+    </a>
+    <a class="doc-card" href="../docs/03-第三方运力平台对接设计.md">
+      <div class="pcard-ic purple"><svg class="ic ic-18"><use href="#i-plug"/></svg></div>
+      <div class="f1"><h4>03 第三方运力平台对接设计</h4>
+        <p style="margin-top:6px">渠道门面 + 适配器注册表分层架构、能力矩阵、标准出入向接口、四种分发策略、幂等重试与死信、兜底轮询、状态映射引擎、脱敏与合规。</p></div>
+    </a>
+    <a class="doc-card" href="../docs/04-数据模型与页面清单.md">
+      <div class="pcard-ic ok"><svg class="ic ic-18"><use href="#i-database"/></svg></div>
+      <div class="f1"><h4>04 数据模型与页面清单</h4>
+        <p style="margin-top:6px">13 张核心表结构与 ER 关系、内部/外部关键 API、页面清单与信息架构、设计语言与原型技术说明。</p></div>
+    </a>
+  </div>
+
+  <!-- ============ 页面 ============ -->
+  <div class="ov-sec"><span class="bar"></span><h2>二、货主 / 采购员端</h2>
+    <span class="sub">从成交到发运：让小票自然而然被拼起来</span></div>
+  <div class="pcards" id="s1"></div>
+
+  <div class="ov-sec"><span class="bar hot"></span><h2>三、拼车业务（平台差异化核心）</h2>
+    <span class="sub">拼车必须发生在「分发给承运渠道之前」，否则只能拼到别人的车</span></div>
+  <div class="pcards" id="s2"></div>
+
+  <div class="ov-sec"><span class="bar ok"></span><h2>四、物流履约与跟踪</h2>
+    <span class="sub">把各渠道差异化的状态收敛为一套统一节点</span></div>
+  <div class="pcards" id="s3"></div>
+
+  <div class="ov-sec"><span class="bar purple"></span><h2>五、平台运营端（我方）</h2>
+    <span class="sub">调度作战、渠道治理、接口可观测、结算对账与经营分析</span></div>
+  <div class="pcards" id="s4"></div>
+
+  <div class="ov-sec"><span class="bar steel"></span><h2>六、大屏与移动端</h2>
+    <span class="sub">指挥大屏对内，H5 承载高频轻决策</span></div>
+  <div class="pcards" id="s5"></div>
+
+  <!-- ============ 说明 ============ -->
+  <div class="ov-sec"><span class="bar steel"></span><h2>七、关于这套原型</h2></div>
+  <div class="grid g3">
+    <div class="card">
+      <div class="card-hd"><span class="card-title-bar hot"></span><h3>为什么拼车是核心</h3></div>
+      <div class="card-bd">
+        <p class="t-sm t-2" style="margin:0;line-height:1.9">
+          钢贸采购呈现明显的<b>「多品类、小批量、高频次」</b>特征：一张采购单常见 5~18 吨，而主力车型 17.5m 半挂核载 32~35 吨。
+          单票直发意味着<b>近半车厢在空跑</b>，货主承担了整车运价，司机也不愿接短途小票，形成双向亏损。
+        </p>
+        <div class="divider"></div>
+        <div class="grid g2" style="gap:10px">
+          <div class="kv-box center"><div class="t-xs t-3">单票直发满载率</div>
+            <div class="t-xl b7 num t-danger">41.2%</div></div>
+          <div class="kv-box center"><div class="t-xs t-3">撮合后满载率</div>
+            <div class="t-xl b7 num t-ok">90.1%</div></div>
+        </div>
+        <p class="t-sm t-2" style="line-height:1.9">
+          原型中拼车贯穿三层：<b>识别</b>（采购订单页自动标记可拼小票）、<b>撮合</b>（智能撮合工作台算法透明化）、
+          <b>兑现</b>（拼车组详情按重量/绕行/多点三段分摊，并给出保护价上限）。
+        </p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title-bar purple"></span><h3>平台边界：做与不做</h3></div>
+      <div class="card-bd">
+        <div class="kv-box mb8">
+          <div class="t-sm b6 t-ok mb4">✓ 我们做</div>
+          <div class="t-xs t-2" style="line-height:1.95">
+            运输需求标准化 · 拼车撮合与分摊 · 多渠道竞价聚合 · 统一状态与轨迹视图 ·
+            磅单回单归集与亏吨核定 · 异常工单与 SLA · 渠道能力治理与分发策略 · 对账差异与服务费 · 经营分析
+          </div>
+        </div>
+        <div class="kv-box">
+          <div class="t-sm b6 t-danger mb4">✗ 我们不做</div>
+          <div class="t-xs t-2" style="line-height:1.95">
+            自营车队与司机注册管理 · 车辆/驾驶证资质审核 · 承运合同主体与货物保险 ·
+            运费代收代付与资金归集 · 网络货运发票开具 · 仓库作业系统（WMS）
+          </div>
+        </div>
+        <div class="note mt8">
+          法律定位：<b>信息服务 + 撮合服务</b>。页面上所有涉及承运责任、赔付、发票的位置都显式标注了责任主体为承运渠道，
+          避免被认定为实际承运人。
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title-bar"></span><h3>原型技术说明</h3></div>
+      <div class="card-bd">
+        <dl class="dl">
+          <dt>技术栈</dt><dd>纯静态 HTML + 自研 CSS 设计系统 + 原生 JS，<b>零外部依赖</b></dd>
+          <dt>图表</dt><dd>自研 SVG 引擎：折线/堆叠柱/条形/环形/迷你线/仪表/热力矩阵</dd>
+          <dt>地图</dt><dd>自研 SVG 示意地图（路网、节点、轨迹、车辆脉冲），不依赖地图 API Key</dd>
+          <dt>图标</dt><dd>内置 70+ 线性图标 sprite，随 JS 注入</dd>
+          <dt>数据</dt><dd><span class="num">assets/js/mock.js</span> 统一供数，跨页单号可互相对上</dd>
+          <dt>运行</dt><dd>双击任意 HTML 即可离线演示；断网、无 CDN 环境同样可用</dd>
+          <dt>设计语言</dt><dd>工业物流风：深色侧栏 + 钢蓝主色 + 拼车橙强调 + 高信息密度 B 端表格</dd>
+        </dl>
+        <div class="note mt12">
+          原型定位为<b>可评审的设计稿</b>：交互以状态展示为主（tab / 开关 / 选中态可点），不含真实后端与鉴权。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ov-foot">
+    找车 ZhaoChe · 钢铁物流信息整合平台原型 v1.0 &nbsp;|&nbsp; 21 个高保真页面 · 4 篇设计文档 · 零依赖离线可运行<br>
+    建议演示动线：登录 → 货主工作台 → 采购订单（识别可拼）→ 智能撮合工作台 → 拼车组详情 → 统一竞价大厅 → 运单跟踪 → 调度作战台 → 渠道监控 → 结算对账 → 调度大屏
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+ZC.injectSprite();
+
+var GROUPS = {
+  s1: [
+    { href: 'pages/login.html', ic: 'shield', c: 'steel', n: '登录 / 角色选择', d: '多角色入口（采购员、平台调度、财务、技术运营），左侧陈述平台价值与业务链路，右侧支持账号、验证码与现货平台单点登录。', kw: ['角色切换', 'SSO 示意'] },
+    { href: 'pages/dashboard.html', ic: 'dashboard', c: '', n: '货主工作台', d: '把「拼车已省多少钱」放在第一屏；6 张 KPI 带迷你趋势、运费成本趋势、在途地图、拼车推荐卡与实时事件流。', kw: ['拼车收益', '在途地图', '事件流'] },
+    { href: 'pages/purchase-orders.html', ic: 'box', c: 'info', n: '采购订单 / 待发运', d: '现货平台同步来的采购单，自动标记「可拼 / 整车」，右侧给出同库同向合并建议与吨位分布，底部支持批量入池或整车发运。', kw: ['订单同步', '可拼识别', '批量操作'] },
+    { href: 'pages/demand-create.html', ic: 'addBox', c: '', n: '发布运输需求', d: '分区表单：货物信息、提货/收货与装卸能力、车型时间窗、拼车意愿与绕行容忍度；右侧实时给出参考价、拼车对比与渠道分发预览。', kw: ['表单', '比价', '分发预览'] },
+    { href: 'pages/demand-list.html', ic: 'orders', c: '', n: '运输需求管理', d: '需求漏斗 + 状态分页表格（待撮合/拼车池/竞价中/已定标/流标），并附完整需求状态机图，说明每一步的触发条件。', kw: ['漏斗', '状态机'] },
+    { href: 'pages/bidding-hall.html', ic: 'gavel', c: 'warn', n: '统一竞价大厅', d: '把 6 家渠道的报价拉平到同一张榜单：司机评分、准时率、ETA、有效期；右侧决策助手给出推荐理由、报价分布与流标兜底策略。', kw: ['多渠道聚合', '决策助手', '倒计时'] }
+  ],
+  s2: [
+    { href: 'pages/carpool-center.html', ic: 'users', c: 'hot', n: '拼车中心', d: '拼车经营视角：入池率、成组率、满载率、累计节省；我的拼车组卡片含车厢装载图与成员分摊，另有拼车池分桶概览与规则说明。', kw: ['装载可视化', '分桶概览', '规则透明'] },
+    { href: 'pages/carpool-match.html', ic: 'magic', c: 'hot', n: '智能撮合工作台', d: '算法流程可视化：分桶→硬约束过滤→候选生成→打分→成组→路径排序。中区并排比较 3 套方案（满载率/绕行/成本），右侧可调打分权重与硬约束阈值。', kw: ['算法透明', '方案对比', '权重调参'] },
+    { href: 'pages/carpool-detail.html', ic: 'route', c: 'hot', n: '拼车组详情与分摊', d: '车厢分层装载 SVG、装卸顺序与路径地图、成员分摊表（基础费/绕行费/多点费三段拆解）、节省对照与退出重组规则。', kw: ['费用分摊', '路径排序', '保护价'] }
+  ],
+  s3: [
+    { href: 'pages/waybill-board.html', ic: 'board', c: 'ok', n: '运单看板', d: '按履约阶段分列的看板（待提货/装货/在途/到达/签收/异常），配 KPI、告警优先级列表、在途总览地图与渠道分布、里程碑达成率。', kw: ['看板', '告警排序'] },
+    { href: 'pages/waybill-detail.html', ic: 'mapPin', c: 'ok', n: '运单全链路跟踪', d: '阶段进度条 + 实时地图（已行/待行/车辆脉冲）+ 行程 KPI + 轨迹事件时间轴；右侧展示司机车辆脱敏信息与「渠道原始状态 → 平台标准状态」映射。', kw: ['轨迹', '状态映射', '脱敏'] },
+    { href: 'pages/document-center.html', ic: 'doc', c: 'purple', n: '单据中心（磅单 / 回单）', d: '提货单、磅单、签收回单归集，OCR 结构化毛/皮/净重并自动校验亏吨；右侧列 OCR 校验规则、各渠道回单及时率与亏吨分布。', kw: ['OCR 校验', '亏吨核定'] },
+    { href: 'pages/exception-center.html', ic: 'alert', c: 'danger', n: '异常工单中心', d: '在途停滞、排队超时、亏吨超标、破损、偏航等工单，含 SLA 倒计时、处理流程、责任归属判定，右侧为类型分布、渠道异常率排名与趋势。', kw: ['SLA', '责任判定', '闭环'] }
+  ],
+  s4: [
+    { href: 'pages/dispatch-console.html', ic: 'console', c: 'purple', n: '调度作战台', d: '调度员一屏三泳道：待撮合、待定标、异常催办；下方区域运力热度地图与渠道健康速览，右侧撮合机会雷达、调度绩效与兜底运力池。', kw: ['泳道', '机会雷达', '兜底运力'] },
+    { href: 'pages/channel-manage.html', ic: 'plug', c: 'purple', n: '第三方渠道对接', d: '渠道档案与能力矩阵（多卸点、轨迹粒度、回单形式、过磅结构化、覆盖线路、结算方式、费率），右侧配置分发策略、候选过滤链与接入 SOP。', kw: ['能力矩阵', '分发策略', '接入 SOP'] },
+    { href: 'pages/channel-monitor.html', ic: 'pulse', c: 'danger', n: '渠道接口监控', d: '成功率与时延趋势、出入向消息流水（重试次数与错误原因）、未映射状态待处理清单；右侧熔断器状态、兜底轮询任务与幂等重试策略。', kw: ['可观测', '死信队列', '熔断'] },
+    { href: 'pages/settlement.html', ic: 'wallet', c: 'ok', n: '结算对账', d: '渠道账单、拼车分摊明细、差异核销与服务费收入四类页签；右侧为对账流程、各渠道账期费率与运费/节省趋势。明确平台不代收付资金。', kw: ['三方对账', '分摊台账', '服务费'] },
+    { href: 'pages/analytics.html', ic: 'chart', c: 'info', n: '经营数据分析', d: '北极星指标（入池率→成组率→满载率→单吨降幅）+ 交易趋势、整车与拼车单吨对比、吨位与拼车占比、TOP 线路、品类分布、首响时间、线路×品类热力与明细表。', kw: ['北极星指标', '多维分析', '热力矩阵'] }
+  ],
+  s5: [
+    { href: 'pages/bigscreen.html', ic: 'monitor', c: 'steel', n: '调度指挥大屏', d: '深色三列布局：拼车降本战果、渠道在线状态、异常告警、实时在途地图、运单流水与事件流，适配指挥中心投屏。', kw: ['深色主题', '投屏', '实时流'], blank: true },
+    { href: 'pages/mobile-buyer.html', ic: 'phone', c: '', n: '货主移动端 H5', d: '6 屏核心链路：首页工作台、待发运一键入池、拼车邀请与分摊、报价选车、运单跟踪、我的权益；附推送触点表与移动端能力边界。', kw: ['6 屏', '推送触点', '轻决策'] },
+    { href: 'pages/mobile-driver.html', ic: 'truck', c: 'warn', n: '司机端 H5（视角映射）', d: '司机不在我方注册；这里呈现「我方标准化拼车货源投放到渠道 App 后应有的样子」：多卸点顺序、分层装载、分点回单，以及字段映射与拼车能力验收清单。', kw: ['边界说明', '字段映射', '验收清单'] }
+  ]
+};
+
+Object.keys(GROUPS).forEach(function (k) {
+  document.getElementById(k).innerHTML = GROUPS[k].map(function (p) {
+    return '<a class="pcard" href="' + p.href + '"' + (p.blank ? ' target="_blank"' : '') + '>' +
+      '<div class="row top">' +
+        '<div class="pcard-ic ' + p.c + '">' + ZC.icon(p.ic, 'ic-18') + '</div>' +
+        '<div class="f1"><h4>' + p.n + '</h4>' +
+          '<div class="t-xs t-4 num" style="margin-top:1px">' + p.href.replace('pages/', '') + '</div></div>' +
+        ZC.icon('arrowRight', 'ic-14 t-4') +
+      '</div>' +
+      '<p>' + p.d + '</p>' +
+      '<div class="kws">' + p.kw.map(function (w) { return '<span class="kw">' + w + '</span>'; }).join('') + '</div>' +
+      '</a>';
+  }).join('');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>采购订单 / 待发运资源池</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .sync-bar { display: flex; align-items: center; gap: 12px; padding: 10px 15px; border-radius: var(--r);
+    background: linear-gradient(100deg, #eef4ff, #f7faff); border: 1px solid var(--brand-2); }
+  .merge-card { border: 1px solid #ffd4bd; border-radius: var(--r); background: linear-gradient(180deg, #fffaf6, #fff); overflow: hidden; }
+  .merge-hd { padding: 9px 12px; background: linear-gradient(100deg, #fff1e8, #ffe8dc); display: flex; align-items: center; gap: 8px; }
+  .mini-row { display: flex; align-items: center; gap: 7px; padding: 5px 0; font-size: 11.5px; border-bottom: 1px dashed var(--line-2); }
+  .mini-row:last-child { border-bottom: none; }
+  .bar-sel { position: sticky; bottom: 0; z-index: 20; background: var(--ink); color: #fff; border-radius: var(--r);
+    padding: 10px 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--sh-3); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="sync-bar mb12">
+    <svg class="ic ic-20 t-brand"><use href="#i-sync"/></svg>
+    <div class="f1">
+      <div class="b6">钢贸现货交易平台订单同步 · <span class="t-ok">正常</span></div>
+      <div class="t-xs t-3 mt4">
+        增量同步间隔 5 分钟 · 最近同步 <b class="t-2">08-16 15:40（2 分钟前）</b> ·
+        本次同步 <b class="t-2">3</b> 条新订单 · 累计同步 <b class="t-2">1,286</b> 条 ·
+        同步字段：提货仓、品类规格、吨位件数、收货地址、可提货时间
+      </div>
+    </div>
+    <span class="tag tag-ok tag-dot">Webhook + 定时兜底</span>
+    <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-refresh"/></svg>立即同步</button>
+    <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-settings"/></svg>同步配置</button>
+  </div>
+
+  <div class="grid g4 mb12">
+    <div class="kpi"><div class="kpi-label">待转运输需求</div><div class="kpi-val">12<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub">合计 156.5 吨 · 9 个品类</div><div class="kpi-ico"><svg class="ic ic-18"><use href="#i-box"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">可拼车票据（&lt;20t）</div><div class="kpi-val">9<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub t-hot">预估可省运费 ¥3,180</div><div class="kpi-ico hot"><svg class="ic ic-18"><use href="#i-users"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">今日可提货</div><div class="kpi-val">7<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub">最晚提货 08-17 09:00</div><div class="kpi-ico warn"><svg class="ic ic-18"><use href="#i-time"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">已转需求 / 在途</div><div class="kpi-val">5<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub">其中 3 单已定标</div><div class="kpi-ico ok"><svg class="ic ic-18"><use href="#i-checkCircle"/></svg></div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 316px">
+    <div class="card">
+      <div class="card-hd" style="padding:0 16px">
+        <div class="tabs" style="border:none">
+          <div class="tab on">待转需求 <span class="cnt">12</span></div>
+          <div class="tab">已转需求 <span class="cnt">5</span></div>
+          <div class="tab">已完成运输 <span class="cnt">86</span></div>
+          <div class="tab">全部订单 <span class="cnt">103</span></div>
+        </div>
+        <div class="right">
+          <div class="search" style="min-width:190px"><label><svg class="ic ic-14"><use href="#i-search"/></svg></label><input placeholder="订单号 / 规格 / 收货地"></div>
+          <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-filter"/></svg>筛选</button>
+          <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-download"/></svg>导出</button>
+        </div>
+      </div>
+
+      <div class="row wrap" style="padding:10px 16px;gap:7px;border-bottom:1px solid var(--line-2)">
+        <span class="t-xs t-3">快捷筛选</span>
+        <span class="chip on" data-toggle>全部提货仓</span>
+        <span class="chip" data-toggle>无锡东方钢材城 (6)</span>
+        <span class="chip" data-toggle>上海宝山钢领 (3)</span>
+        <span class="chip" data-toggle>上海嘉定沪杨 (1)</span>
+        <span class="chip" data-toggle>佛山乐从 (1)</span>
+        <span class="chip" data-toggle>天津大无缝 (1)</span>
+        <span class="vline" style="height:18px"></span>
+        <span class="chip" data-toggle>可拼车 (9)</span>
+        <span class="chip" data-toggle>需防雨 (2)</span>
+        <span class="chip" data-toggle>超长件 (3)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tb">
+          <thead><tr>
+            <th style="width:34px"><input type="checkbox" style="accent-color:var(--brand)"></th>
+            <th>采购订单号</th><th>品类 / 规格</th><th class="r">吨位</th><th>提货仓</th>
+            <th>收货地</th><th>可提货时间</th><th>货值</th><th>状态</th><th style="width:150px">操作</th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+
+      <div class="card-ft">
+        <span class="t-xs t-3">共 12 条 · 已选 <b class="t-brand" id="selN">3</b> 条（合计 <b class="t-brand" id="selW">26.6</b> 吨）</span>
+        <span class="spacer"></span>
+        <div class="btn-group">
+          <button class="btn btn-sm">上一页</button><button class="btn btn-sm on">1</button>
+          <button class="btn btn-sm">2</button><button class="btn btn-sm">下一页</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：合并建议 -->
+    <div class="col gap12">
+      <div class="merge-card">
+        <div class="merge-hd">
+          <svg class="ic ic-18 t-hot"><use href="#i-magic"/></svg>
+          <div class="f1"><div class="b7" style="font-size:13px;color:#c04a17">智能合并 / 拼车建议</div>
+            <div class="t-xs" style="color:#d9713d">同仓 + 同向 + 时间窗重叠自动识别</div></div>
+        </div>
+        <div style="padding:11px 12px" id="sug"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>待发运资源分布</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="t-xs t-3 mb8">按提货仓（吨）</div>
+          <div id="h1"></div>
+          <div class="divider"></div>
+          <div class="t-xs t-3 mb8">按目的城市（单）</div>
+          <div id="h2"></div>
+        </div>
+      </div>
+
+      <div class="note">
+        <b>业务说明</b><br>
+        采购订单由现货交易平台单向同步（我方只读），一张采购订单可拆分为多个运输需求（分批提货），
+        多张同仓同向订单也可<b>合并为一个运输需求</b>或分别<b>入拼车池</b>由撮合引擎跨货主合并。
+      </div>
+    </div>
+  </div>
+
+  <div class="bar-sel" id="barSel">
+    <svg class="ic ic-18" style="color:var(--hot)"><use href="#i-check"/></svg>
+    <div class="f1">已选 <b id="bN">3</b> 单 · 合计 <b id="bW">26.6</b> 吨 · 同属 <b>无锡东方钢材城·3号库</b> · 目的地 苏州/常州（同向）
+      <div class="t-xs" style="color:#95a0b8;margin-top:2px">系统判定可合并为 1 个拼车需求，预估满载率 76.6%，相比分别整车发运可省 ¥410</div>
+    </div>
+    <button class="btn btn-sm" style="background:transparent;border-color:rgba(255,255,255,.3);color:#fff">分别发布整车需求</button>
+    <a class="btn btn-sm btn-hot" href="demand-create.html"><svg class="ic ic-14"><use href="#i-users"/></svg>合并入拼车池</a>
+    <a class="btn btn-sm btn-primary" href="demand-create.html">转为运输需求</a>
+  </div>
+
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({ active: 'purchase-orders', title: '采购订单 / 待发运资源池', desc: '来自钢贸现货交易平台的订单，可转为运输需求或入拼车池' });
+var M = MOCK;
+
+var rows = M.purchaseOrders.filter(function (o) { return !o.converted; });
+document.getElementById('tb').innerHTML = rows.map(function (o, i) {
+  var c = M.cat(o.cat), wh = M.wh(o.wh);
+  var sel = i < 3;
+  return '<tr class="' + (sel ? 'sel' : '') + '">' +
+    '<td><input type="checkbox" ' + (sel ? 'checked' : '') + ' style="accent-color:var(--brand)"></td>' +
+    '<td><span class="no">' + o.no + '</span><div class="cell-2">同步 ' + o.sync + '</div></td>' +
+    '<td><div class="row" style="gap:5px"><i style="width:6px;height:6px;border-radius:2px;background:' + c.color + '"></i>' +
+      '<b>' + c.name + '</b></div><div class="cell-2">' + o.spec + '</div></td>' +
+    '<td class="r"><b class="num">' + o.weight.toFixed(1) + '</b><span class="t-3 t-xs"> t</span>' +
+      '<div class="cell-2">' + o.qty + ' ' + c.unit + '</div></td>' +
+    '<td><div class="t-sm">' + wh.city + '</div><div class="cell-2 ell" style="max-width:130px">' + wh.name.replace(wh.city, '') + '</div></td>' +
+    '<td><div class="t-sm b5">' + o.destCity + '</div><div class="cell-2 ell" style="max-width:150px">' + o.dest + '</div></td>' +
+    '<td class="num t-sm">' + o.ready + '</td>' +
+    '<td class="num t-sm">¥' + ZC.money(o.amount) + '</td>' +
+    '<td>' + (o.weight < 20 && o.canPool
+      ? '<span class="tag tag-hot tag-dot">可拼车</span>' : '<span class="tag tag-steel">整车</span>') + '</td>' +
+    '<td><a class="btn btn-xs btn-line" href="demand-create.html">转需求</a> ' +
+      (o.canPool ? '<a class="btn btn-xs" href="carpool-center.html">入拼车池</a>' : '<button class="btn btn-xs">拆分</button>') + '</td></tr>';
+}).join('');
+
+/* 合并建议 */
+var SUG = [
+  {
+    title: '无锡东方钢材城 → 苏州 / 常州', n: 4, w: 36.4, fill: 0.933, save: 950, best: true,
+    items: [
+      { no: 'PO2408150231', c: 'HRC', w: 12.6, to: '苏州吴中' },
+      { no: 'PO2408140192', c: 'ANGLE', w: 5.6, to: '苏州相城' },
+      { no: 'PO2408150244', c: 'REBAR', w: 8.4, to: '常州武进' },
+      { no: 'PO2408140205', c: 'WIRE', w: 7.2, to: '无锡锡山（顺路）' }
+    ]
+  },
+  {
+    title: '上海宝山 → 杭州 / 宁波', n: 2, w: 21.4, fill: 0.611, save: 320, best: false,
+    items: [
+      { no: 'PO2408150267', c: 'HBEAM', w: 15.2, to: '杭州萧山' },
+      { no: 'PO2408150288', c: 'GI', w: 6.2, to: '宁波北仑（需防雨）' }
+    ]
+  }
+];
+document.getElementById('sug').innerHTML = SUG.map(function (s) {
+  return '<div style="border:1px solid ' + (s.best ? '#ffd4bd' : 'var(--line)') + ';border-radius:8px;padding:10px 11px;background:#fff;margin-bottom:9px;position:relative">' +
+    (s.best ? '<span class="ribbon">最优</span>' : '') +
+    '<div class="b6" style="font-size:12.3px;padding-right:38px">' + s.title + '</div>' +
+    '<div class="row t-xs t-3 mt4" style="gap:8px"><span>' + s.n + ' 票 · ' + s.w.toFixed(1) + 't</span>' +
+    '<span>预计满载 <b class="' + (s.fill >= .85 ? 't-ok' : 't-warn') + '">' + ZC.pct(s.fill, 1) + '</b></span></div>' +
+    '<div class="pbar mt4"><i class="' + (s.fill >= .85 ? 'ok' : 'warn') + '" style="width:' + (s.fill * 100) + '%"></i></div>' +
+    '<div class="mt8">' + s.items.map(function (it) {
+      return '<div class="mini-row"><i style="width:5px;height:5px;border-radius:50%;background:' + M.cat(it.c).color + ';flex:none"></i>' +
+        '<span class="num t-3" style="font-size:10.5px">' + it.no.slice(-6) + '</span>' +
+        '<span class="b5">' + M.cat(it.c).name + '</span>' +
+        '<span class="num t-2">' + it.w + 't</span><span class="spacer"></span><span class="t-3 ell" style="max-width:96px">' + it.to + '</span></div>';
+    }).join('') + '</div>' +
+    '<div class="row mt8"><span class="t-xs">预估省 <b class="t-ok num">¥' + s.save + '</b></span><span class="spacer"></span>' +
+    '<a class="btn btn-xs ' + (s.best ? 'btn-hot' : 'btn-line') + '" href="carpool-match.html">生成拼车方案</a></div></div>';
+}).join('');
+
+ZC.draw(function () {
+  ZC.hbar('#h1', {
+    thin: true, items: [
+      { name: '无锡东方钢材城', value: 61.6, text: '61.6t', color: '#1b5af5' },
+      { name: '上海宝山钢领', value: 45.9, text: '45.9t', color: '#ff6b2c' },
+      { name: '上海嘉定沪杨', value: 9.8, text: '9.8t', color: '#0fa968' },
+      { name: '佛山乐从', value: 11.4, text: '11.4t', color: '#7c5cfc' },
+      { name: '天津大无缝', value: 4.8, text: '4.8t', color: '#f59e0b' }
+    ]
+  });
+  ZC.hbar('#h2', {
+    thin: true, items: [
+      { name: '苏州', value: 3, text: '3 单', color: '#1b5af5' },
+      { name: '杭州', value: 2, text: '2 单', color: '#0ea5e9' },
+      { name: '常州', value: 1, text: '1 单', color: '#0fa968' },
+      { name: '宁波', value: 1, text: '1 单', color: '#7c5cfc' },
+      { name: '广州', value: 1, text: '1 单', color: '#f59e0b' },
+      { name: '其他', value: 4, text: '4 单', color: '#8b95a8' }
+    ]
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · 找车 ZhaoChe</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  body { background: #0b1428; }
+  .lg-wrap { display: flex; min-height: 100vh; }
+  .lg-left {
+    flex: 1; min-width: 0; padding: 46px 54px; position: relative; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(900px 460px at 8% -6%, rgba(27, 90, 245, .55), transparent 62%),
+      radial-gradient(760px 420px at 94% 90%, rgba(255, 107, 44, .3), transparent 60%),
+      linear-gradient(150deg, #0b1428, #101f42 55%, #0d1a36);
+  }
+  .lg-left::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 46px 46px;
+  }
+  .lg-right { width: 452px; flex: none; background: #fff; padding: 42px 44px; display: flex; flex-direction: column; }
+  .lg-brand { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
+  .lg-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #3d78ff, #1b5af5 55%, #ff6b2c 145%);
+    display: grid; place-items: center; box-shadow: 0 6px 22px rgba(27, 90, 245, .5); }
+  .lg-h1 { font-size: 36px; font-weight: 800; letter-spacing: -.8px; line-height: 1.22; margin-top: 42px; position: relative; z-index: 2; }
+  .lg-h1 em { font-style: normal; background: linear-gradient(90deg, #6ea3ff, #ffb185); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lg-p { font-size: 14px; color: #a9bbdd; margin-top: 14px; max-width: 560px; line-height: 1.85; position: relative; z-index: 2; }
+  .flow { position: relative; z-index: 2; margin-top: 40px; }
+  .flow-row { display: flex; align-items: stretch; gap: 10px; }
+  .flow-box {
+    flex: 1; border-radius: 12px; padding: 13px 14px; background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px); position: relative;
+  }
+  .flow-box.core { background: linear-gradient(135deg, rgba(27,90,245,.5), rgba(255,107,44,.3)); border-color: rgba(255,180,140,.5); }
+  .flow-box .t { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .flow-box .d { font-size: 11.5px; color: #9fb3d8; margin-top: 5px; line-height: 1.6; }
+  .flow-box.core .d { color: #ffe3d3; }
+  .flow-arrow { display: grid; place-items: center; color: #4f6da8; }
+  .feat { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 34px; }
+  .feat-i { padding: 12px 13px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+  .feat-i .n { font-size: 20px; font-weight: 800; font-family: var(--mono); color: #79aaff; }
+  .feat-i .l { font-size: 11.5px; color: #a9bbdd; margin-top: 2px; }
+  .role-card {
+    border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer; transition: .15s;
+  }
+  .role-card:hover { border-color: var(--brand-2); background: #fbfcff; }
+  .role-card.on { border-color: var(--brand); background: var(--brand-1); box-shadow: 0 0 0 3px rgba(27,90,245,.1); }
+  .lg-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .lg-tab { padding: 8px 0; font-size: 15px; font-weight: 600; color: var(--text-3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .lg-tab.on { color: var(--brand); border-bottom-color: var(--brand); }
+  @media (max-width: 1080px) { .lg-left { display: none; } .lg-right { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="lg-wrap">
+  <div class="lg-left">
+    <div class="lg-brand">
+      <div class="lg-logo"><svg class="ic ic-24" style="color:#fff"><use href="#i-truck"/></svg></div>
+      <div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:.5px">找车 ZhaoChe</div>
+        <div style="font-size:11px;color:#8fa5cc;letter-spacing:2px">STEEL LOGISTICS INFORMATION HUB</div>
+      </div>
+    </div>
+
+    <h1 class="lg-h1">钢铁物流的<em>运力聚合入口</em><br>与<em>拼车降本引擎</em></h1>
+    <p class="lg-p">
+      我们不做物流平台，而是站在钢贸现货交易旁边的<b style="color:#fff">信息整合层</b>：
+      对接多家第三方运力平台，聚合司机竞价、归一化履约状态、跨货主拼车合并，
+      让采购员在一个入口完成「发货 → 比价 → 定标 → 跟踪 → 对账」。
+    </p>
+
+    <div class="flow">
+      <div class="flow-row">
+        <div class="flow-box">
+          <div class="t"><svg class="ic ic-14"><use href="#i-box"/></svg>钢贸现货交易平台</div>
+          <div class="d">采购员买货 → 采购订单 / 提货单</div>
+        </div>
+        <div class="flow-arrow"><svg class="ic ic-18"><use href="#i-arrowRight"/></svg></div>
+        <div class="flow-box core">
+          <div class="t"><svg class="ic ic-14"><use href="#i-magic"/></svg>找车 ZhaoChe（我们）</div>
+          <div class="d">需求收单 · 拼车撮合 · 渠道路由 · 竞价聚合 · 轨迹归集 · 对账评价</div>
+        </div>
+        <div class="flow-arrow"><svg class="ic ic-18"><use href="#i-arrowRight"/></svg></div>
+        <div class="flow-box">
+          <div class="t"><svg class="ic ic-14"><use href="#i-plug"/></svg>第三方运力平台</div>
+          <div class="d">司机在其 App 竞价接单，状态与轨迹回传</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div class="feat-i"><div class="n">6 家</div><div class="l">已对接运力渠道</div></div>
+      <div class="feat-i"><div class="n">27.1%</div><div class="l">拼车单吨运费降幅</div></div>
+      <div class="feat-i"><div class="n">12 min</div><div class="l">首个报价平均时长</div></div>
+      <div class="feat-i"><div class="n">99.6%</div><div class="l">轨迹覆盖率</div></div>
+    </div>
+
+    <div style="position:relative;z-index:2;margin-top:38px;font-size:11.5px;color:#6c81ab;line-height:1.9">
+      合规声明：本平台为信息服务方，不承运、不开票、不代收运费；实际运输由第三方网络货运经营者及承运人履约。
+    </div>
+  </div>
+
+  <div class="lg-right">
+    <div style="font-size:21px;font-weight:700">欢迎回来</div>
+    <div class="t-3 mt4" style="font-size:12.5px">请选择身份并登录，原型演示可直接进入</div>
+
+    <div class="mt24">
+      <div class="label">选择演示身份</div>
+      <div class="grid g2" style="gap:9px" id="roles"></div>
+    </div>
+
+    <div class="mt24">
+      <div class="lg-tabs">
+        <div class="lg-tab on">账号登录</div>
+        <div class="lg-tab">短信登录</div>
+        <div class="lg-tab">交易平台单点登录</div>
+      </div>
+      <div class="field">
+        <label class="label">企业账号</label>
+        <input class="input" value="hongyuan / chenzhiyuan" placeholder="请输入企业账号">
+      </div>
+      <div class="field">
+        <label class="label">密码</label>
+        <input class="input" type="password" value="123456789" placeholder="请输入密码">
+      </div>
+      <div class="row mb16">
+        <label class="check"><input type="checkbox" checked>记住账号</label>
+        <span class="spacer"></span>
+        <span class="link t-sm">忘记密码？</span>
+      </div>
+      <a class="btn btn-primary btn-lg btn-block" href="dashboard.html">
+        登录进入工作台 <svg class="ic ic-14"><use href="#i-arrowRight"/></svg>
+      </a>
+      <a class="btn btn-lg btn-block mt8" href="../index.html">
+        <svg class="ic ic-14"><use href="#i-grid"/></svg> 查看全部原型页面（21 个）
+      </a>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="note mt16">
+      <b>原型说明</b>：本原型为纯静态 HTML，零外部依赖，双击即可离线演示。侧边导航已按「货主 / 拼车 / 履约 / 平台运营」四段组织，可自由跳转。
+    </div>
+    <div class="center t-4 t-xs mt12">找车 ZhaoChe v1.0 · 钢铁物流信息整合平台原型</div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.injectSprite();
+var ROLES = [
+  { n: '采购员 / 货主', d: '陈志远 · 宏远钢构', ic: 'user', on: true },
+  { n: '平台调度员', d: '李调度 · 找车运营', ic: 'console' },
+  { n: '平台财务', d: '王会计 · 结算对账', ic: 'wallet' },
+  { n: '技术运维', d: '赵工 · 渠道监控', ic: 'pulse' }
+];
+document.getElementById('roles').innerHTML = ROLES.map(function (r) {
+  return '<div class="role-card' + (r.on ? ' on' : '') + '">' +
+    '<div class="avatar lg ' + (r.on ? '' : 'steel') + '">' + r.d.slice(0, 1) + '</div>' +
+    '<div style="min-width:0"><div class="b6" style="font-size:12.8px">' + r.n + '</div>' +
+    '<div class="t-3 ell" style="font-size:11px">' + r.d + '</div></div></div>';
+}).join('');
+document.getElementById('roles').addEventListener('click', function (e) {
+  var c = e.target.closest('.role-card'); if (!c) return;
+  [].forEach.call(this.children, function (x) { x.classList.remove('on'); x.querySelector('.avatar').classList.add('steel'); });
+  c.classList.add('on'); c.querySelector('.avatar').classList.remove('steel');
+});
+document.querySelector('.lg-tabs').addEventListener('click', function (e) {
+  var t = e.target.closest('.lg-tab'); if (!t) return;
+  [].forEach.call(this.children, function (x) { x.classList.remove('on'); }); t.classList.add('on');
+});
+</script>
+</body>
+</html>

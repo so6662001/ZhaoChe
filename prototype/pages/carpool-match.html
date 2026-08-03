@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能撮合工作台</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .algo-bar { display: flex; align-items: center; gap: 0; background: var(--ink); color: #c3cbdb; border-radius: var(--r); padding: 10px 14px; }
+  .algo-step { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-right: 1px solid rgba(255,255,255,.1); }
+  .algo-step:last-child { border-right: none; }
+  .algo-step .n { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff;
+    font-size: 10.5px; font-weight: 700; display: grid; place-items: center; flex: none; }
+  .algo-step.on .n { background: var(--hot); }
+  .algo-step .t { font-size: 11.8px; }
+  .algo-step .d { font-size: 10.5px; color: #7c879d; }
+  .tk { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; margin-bottom: 7px; cursor: grab; background: #fff; }
+  .tk:hover { border-color: var(--brand-2); box-shadow: var(--sh-1); }
+  .tk.on { border-color: var(--brand); background: var(--brand-1); }
+  .tk.other { background: #fcfcfd; }
+  .plan { border: 1px solid var(--line); border-radius: var(--r); background: #fff; overflow: hidden; }
+  .plan.on { border-color: var(--hot); box-shadow: 0 0 0 3px rgba(255,107,44,.1); }
+  .plan-hd { padding: 11px 13px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--line-2); }
+  .plan.on .plan-hd { background: linear-gradient(100deg, #fff5ef, #fffcfa); }
+  .cons { display: flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px; border-radius: 4px; }
+  .cons.ok { background: var(--ok-1); color: #0a8a54; }
+  .cons.bad { background: var(--danger-1); color: #c8353a; }
+  .cons.warn { background: var(--warn-1); color: #b06f04; }
+  .wt-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; padding: 4px 0; }
+  .wt-bar { flex: 1; height: 5px; border-radius: 3px; background: var(--line-2); overflow: hidden; }
+  .wt-bar i { display: block; height: 100%; background: var(--brand); }
+  .seq-flow { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 4px 0; }
+  .seq-n { display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 20px; font-size: 11px;
+    background: var(--brand-1); color: var(--brand); font-weight: 600; white-space: nowrap; }
+  .seq-n.wh { background: var(--ink); color: #fff; }
+  .seq-arrow { color: var(--text-4); padding: 0 3px; flex: none; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <!-- 算法流程 -->
+  <div class="algo-bar mb12">
+    <div class="algo-step"><span class="n">0</span><div><div class="t">分桶</div><div class="d">无锡库 × 苏常集群 × 08-16 上午</div></div></div>
+    <div class="algo-step"><span class="n">1</span><div><div class="t">硬约束过滤</div><div class="d">6 票 → 可拼对 11 组</div></div></div>
+    <div class="algo-step"><span class="n">2</span><div><div class="t">候选生成 FFD</div><div class="d">Top-K = 3 / 共 27 组合</div></div></div>
+    <div class="algo-step on"><span class="n">3</span><div><div class="t">加权打分排序</div><div class="d">7 维加权 · 耗时 128ms</div></div></div>
+    <div class="algo-step"><span class="n">4</span><div><div class="t">成组决策</div><div class="d">待人工确认 / 自动阈值 85%</div></div></div>
+    <div class="algo-step"><span class="n">5</span><div><div class="t">路径排序 2-opt</div><div class="d">LIFO + 最近邻</div></div></div>
+    <span class="spacer"></span>
+    <span class="tag" style="background:rgba(255,255,255,.12);color:#fff">引擎 v1.4 · 规则 + 启发式</span>
+    <button class="btn btn-sm" style="background:var(--hot);border-color:var(--hot);color:#fff;margin-left:8px">
+      <svg class="ic ic-14"><use href="#i-refresh"/></svg>重新撮合</button>
+  </div>
+
+  <div class="grid" style="grid-template-columns:288px 1fr 322px;align-items:start">
+
+    <!-- 左：票据池 -->
+    <div class="card" style="position:sticky;top:72px">
+      <div class="card-hd" style="min-height:44px;padding:10px 12px">
+        <i class="card-title-bar hot"></i><h3 style="font-size:13px">桶内待撮合票据</h3>
+        <span class="tag tag-hot">6</span>
+      </div>
+      <div class="card-bd" style="padding:10px 11px;max-height:calc(100vh - 250px);overflow-y:auto" id="pool"></div>
+      <div class="card-ft" style="padding:9px 12px;flex-direction:column;align-items:stretch;gap:6px">
+        <div class="row t-xs"><span class="t-3">已选</span><span class="spacer"></span><b class="num">4 票 · 32.66t</b></div>
+        <div class="row t-xs"><span class="t-3">剩余可装</span><span class="spacer"></span><b class="num t-ok">2.34t</b></div>
+        <button class="btn btn-sm btn-hot btn-block">按当前选择生成方案</button>
+      </div>
+    </div>
+
+    <!-- 中：候选方案 -->
+    <div class="col gap12">
+      <div class="filter-bar">
+        <span class="t-xs t-3">候选方案</span>
+        <div class="seg"><span class="seg-i on">综合分</span><span class="seg-i">满载率</span><span class="seg-i">省钱最多</span><span class="seg-i">绕行最少</span></div>
+        <span class="spacer"></span>
+        <label class="check"><input type="checkbox" checked>隐藏违反硬约束方案</label>
+        <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-swap"/></svg>方案对比</button>
+      </div>
+      <div class="col gap12" id="plans"></div>
+    </div>
+
+    <!-- 右：参数与校验 -->
+    <div class="col gap12" style="position:sticky;top:72px">
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>打分权重（可调）</h3>
+          <div class="right"><span class="link t-xs">恢复默认</span></div></div>
+        <div class="card-bd" style="padding:12px 14px" id="wts"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar danger"></i><h3>硬约束参数</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="dl" style="gap:8px 12px;font-size:12px">
+            <dt>载重安全系数</dt><dd class="num">0.98</dd>
+            <dt>满载成组阈值</dt><dd class="num">85%</dd>
+            <dt>截单最低满载</dt><dd class="num">60%</dd>
+            <dt>最少成员数</dt><dd class="num">2 票</dd>
+            <dt>最大装货点</dt><dd class="num">3 个</dd>
+            <dt>最大卸货点</dt><dd class="num">4 个</dd>
+            <dt>绕行上限</dt><dd class="num">1.25 倍</dd>
+            <dt>时间窗放宽</dt><dd class="num">±12 小时</dd>
+            <dt>品类兼容矩阵</dt><dd><span class="link">查看（9×9）</span></dd>
+          </div>
+          <button class="btn btn-sm btn-block mt12"><svg class="ic ic-14"><use href="#i-settings"/></svg>编辑撮合策略</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar purple"></i><h3>桶内合并路径</h3></div>
+        <div class="card-bd" style="padding:10px">
+          <div id="map2"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>冷启动辅助</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="col gap8">
+            <div class="row t-xs"><svg class="ic ic-14 t-brand"><use href="#i-users"/></svg>
+              <span class="f1">人工拉票补撮合</span><span class="link">选票</span></div>
+            <div class="row t-xs"><svg class="ic ic-14 t-hot"><use href="#i-coin"/></svg>
+              <span class="f1">虚拟满载补贴（预算 ¥800/日）</span><span class="link">申请</span></div>
+            <div class="row t-xs"><svg class="ic ic-14 t-purple"><use href="#i-truck"/></svg>
+              <span class="f1">反向找货（接入空返车源 12 台）</span><span class="link">查看</span></div>
+          </div>
+          <div class="note mt12" style="font-size:11px">
+            货量不足时先有车再凑货（Truck-First）：从渠道拉取空返车源，按其路线反向匹配拼车池票据。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({
+  active: 'carpool-match', title: '智能撮合工作台',
+  desc: '调度员视角 · 分桶 → 硬约束过滤 → 候选生成 → 加权打分 → 成组',
+  role: { name: '李调度', desc: '平台调度员 · 华东区', abbr: '李', color: 'orange' }
+});
+var M = MOCK;
+
+/* 票据池 */
+var picked = ['TD24081500231', 'TD24081500244', 'TD24081500301', 'TD24081400192'];
+document.getElementById('pool').innerHTML = M.poolItems.filter(function (p) { return p.wh === 'WH01'; }).map(function (p) {
+  var on = picked.indexOf(p.no) >= 0;
+  var c = M.cat(p.cat);
+  return '<div class="tk' + (on ? ' on' : '') + (p.mine ? '' : ' other') + '">' +
+    '<div class="row"><label class="check"><input type="checkbox" ' + (on ? 'checked' : '') + '></label>' +
+    '<b style="font-size:11.8px">' + p.biz + '</b>' +
+    (p.mine ? '<span class="tag tag-brand" style="height:16px;font-size:9.5px">我的</span>' : '') +
+    '<span class="spacer"></span><span class="tag tag-outline" style="height:17px;font-size:10px">适配 ' + p.fit + '</span></div>' +
+    '<div class="row mt4" style="gap:5px"><i style="width:6px;height:6px;border-radius:2px;background:' + c.color + '"></i>' +
+    '<span class="t-xs">' + c.name + '</span><b class="num t-xs">' + p.weight + 't</b>' +
+    '<span class="spacer"></span><span class="t-xs t-3 ell" style="max-width:78px">' + p.to + p.dest.slice(0, 3) + '</span></div>' +
+    '<div class="row mt4 t-xs t-4"><span class="num">' + p.no.slice(-6) + '</span><span class="spacer"></span>' +
+    '<span>' + p.dist + 'km · ¥' + p.ref + '</span></div></div>';
+}).join('');
+document.getElementById('pool').addEventListener('click', function (e) {
+  var t = e.target.closest('.tk'); if (!t) return;
+  t.classList.toggle('on');
+});
+
+/* 候选方案 */
+document.getElementById('plans').innerHTML = M.matchPlans.map(function (p, pi) {
+  var bad = p.detour > 1.25;
+  var seq = '<div class="seq-flow"><span class="seq-n wh">' + ZC.icon('warehouse', 'ic-14') + '无锡东方钢材城</span>';
+  p.detail.forEach(function (d) {
+    seq += '<span class="seq-arrow">' + ZC.icon('chevronRight', 'ic-14') + '</span>' +
+      '<span class="seq-n">' + d.seq + '. ' + d.to + ' <b class="num">' + d.w + 't</b></span>';
+  });
+  seq += '</div>';
+
+  return '<div class="plan' + (p.recommend ? ' on' : '') + '">' +
+    '<div class="plan-hd">' +
+      '<span class="tag ' + (p.recommend ? 'tag-hot' : 'tag-steel') + ' tag-lg b7">' + p.id + '</span>' +
+      (p.recommend ? '<span class="tag tag-ok">引擎推荐</span>' : '') +
+      (bad ? '<span class="tag tag-danger">违反绕行约束</span>' : '') +
+      '<span class="spacer"></span>' +
+      '<div class="right-txt"><div class="t-xs t-3">撮合分</div>' +
+      '<div class="num b7" style="font-size:18px;color:' + (p.score >= 90 ? 'var(--ok)' : p.score >= 85 ? 'var(--warn)' : 'var(--text-3)') + '">' + p.score + '</div></div>' +
+    '</div>' +
+    '<div style="padding:12px 13px">' +
+      '<div class="grid g6" style="gap:10px">' +
+        '<div><div class="t-xs t-3">满载率</div><div class="num b7 ' + (p.fill >= .85 ? 't-ok' : 't-warn') + '" style="font-size:15px">' + ZC.pct(p.fill, 1) + '</div>' +
+          '<div class="pbar mt4"><i class="' + (p.fill >= .85 ? 'ok' : 'warn') + '" style="width:' + (p.fill * 100) + '%"></i></div></div>' +
+        '<div><div class="t-xs t-3">载重 / 核载</div><div class="num b6 mt4">' + p.weight + ' / ' + p.cap + ' t</div></div>' +
+        '<div><div class="t-xs t-3">票数 / 卸点</div><div class="num b6 mt4">' + p.members.length + ' 票 · ' + p.stops + ' 点</div></div>' +
+        '<div><div class="t-xs t-3">合并里程 / 绕行</div><div class="num b6 mt4">' + p.dist + 'km · <span class="' + (bad ? 't-danger' : '') + '">' + p.detour + '×</span></div></div>' +
+        '<div><div class="t-xs t-3">预估中标运费</div><div class="num b7 mt4">¥' + ZC.money(p.est) + '</div></div>' +
+        '<div><div class="t-xs t-3">全组节省</div><div class="num b7 t-ok mt4">¥' + ZC.money(p.saving) + '</div>' +
+          '<div class="t-xs t-ok">' + ZC.pct(p.saveRate, 1) + '</div></div>' +
+      '</div>' +
+
+      '<div class="mt12"><div class="t-xs t-3 mb4">车厢装载分配</div><div id="pbed' + pi + '"></div></div>' +
+      '<div class="mt12"><div class="t-xs t-3 mb4">装卸顺序（LIFO：先装后卸，最远先装）</div>' + seq + '</div>' +
+
+      '<div class="row wrap gap6 mt12">' +
+        '<span class="cons ok">' + ZC.icon('check', 'ic-14') + '载重 ' + p.weight + '≤' + (p.cap * 0.98).toFixed(1) + '</span>' +
+        '<span class="cons ok">' + ZC.icon('check', 'ic-14') + '车长占位合规</span>' +
+        '<span class="cons ok">' + ZC.icon('check', 'ic-14') + '品类兼容</span>' +
+        '<span class="cons ok">' + ZC.icon('check', 'ic-14') + '时间窗交集 6h</span>' +
+        '<span class="cons ' + (p.stops > 4 ? 'bad' : 'ok') + '">' + ZC.icon('check', 'ic-14') + '卸点 ' + p.stops + '≤4</span>' +
+        '<span class="cons ' + (bad ? 'bad' : 'ok') + '">' + ZC.icon(bad ? 'close' : 'check', 'ic-14') + '绕行 ' + p.detour + (bad ? '>1.25' : '≤1.25') + '</span>' +
+        '<span class="cons ok">' + ZC.icon('check', 'ic-14') + '各票分摊 ≤ 独运价 95%</span>' +
+      '</div>' +
+
+      (p.risk ? '<div class="alert alert-warn mt12" style="padding:8px 11px;font-size:11.5px">' +
+        ZC.icon('alert', 'ic-14') + '<div>' + p.risk + '</div></div>' : '') +
+
+      '<div class="row mt12 gap6">' +
+        '<button class="btn btn-sm ' + (p.recommend ? 'btn-hot' : bad ? 'disabled btn' : 'btn-line') + '"' +
+          (bad ? '' : ' onclick="ZC.toast(\'方案 ' + p.id + ' 已采纳，拼车组已锁定并进入渠道分发\')"') + '>' +
+          ZC.icon('check', 'ic-14') + '采纳并成组</button>' +
+        '<button class="btn btn-sm">模拟调整</button>' +
+        '<a class="btn btn-sm" href="carpool-detail.html">明细与分摊</a>' +
+        '<span class="spacer"></span>' +
+        '<span class="t-xs t-3">成员：' + p.detail.map(function (d) { return d.biz; }).join(' · ') + '</span>' +
+      '</div>' +
+    '</div></div>';
+}).join('');
+
+M.matchPlans.forEach(function (p, pi) {
+  ZC.truckBed('#pbed' + pi, {
+    capacity: p.cap,
+    segs: p.detail.map(function (d) { return { name: d.biz, weight: d.w, label: d.biz.slice(0, 2) + ' ' + d.w + 't' }; })
+  });
+});
+
+/* 权重 */
+var W = [
+  { n: '满载率', v: 35 }, { n: '绕行率（反向）', v: 20 }, { n: '省钱幅度', v: 20 },
+  { n: '时间窗贴合度', v: 10 }, { n: '货主优先级', v: 5 }, { n: '装卸点数惩罚', v: 5 }, { n: '等待时长惩罚', v: 5 }
+];
+document.getElementById('wts').innerHTML = W.map(function (w) {
+  return '<div class="wt-row"><span style="width:96px" class="t-2">' + w.n + '</span>' +
+    '<span class="wt-bar"><i style="width:' + (w.v / 35 * 100) + '%"></i></span>' +
+    '<b class="num" style="width:30px;text-align:right">' + w.v + '%</b></div>';
+}).join('') + '<div class="note mt8" style="font-size:11px">P1 得分构成：满载 32.7 + 绕行 17.6 + 省钱 18.9 + 时间窗 9.2 + 优先级 4.0 − 点数 3.6 − 等待 4.2 = <b>94.6</b></div>';
+
+ZC.draw(function () {
+  ZC.map('#map2', {
+    height: 214, tools: false,
+    nodes: [
+      { x: 20, y: 46, type: 'wh', name: '无锡库' },
+      { x: 48, y: 30, type: 'stop', label: '1', name: '苏州吴中' },
+      { x: 62, y: 44, type: 'stop', label: '2', name: '苏州吴江' },
+      { x: 54, y: 62, type: 'stop', label: '3', name: '苏州相城' },
+      { x: 28, y: 74, type: 'dest', name: '常州武进' }
+    ],
+    route: [[20, 46], [34, 36], [48, 30]],
+    plan: [[48, 30], [62, 44], [54, 62], [28, 74]],
+    legend: [['提货仓', '#1b5af5'], ['卸货序号', '#ff6b2c'], ['终点', '#0fa968']]
+  });
+});
+</script>
+</body>
+</html>

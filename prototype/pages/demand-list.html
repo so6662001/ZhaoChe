@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>运输需求管理</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .funnel-i { flex: 1; text-align: center; padding: 11px 8px; border-radius: 8px; background: #fff;
+    border: 1px solid var(--line); position: relative; cursor: pointer; }
+  .funnel-i:hover { border-color: var(--brand-2); }
+  .funnel-i.on { border-color: var(--brand); background: var(--brand-1); }
+  .funnel-i .v { font-size: 21px; font-weight: 700; font-family: var(--mono); }
+  .funnel-i .l { font-size: 11.5px; color: var(--text-2); margin-top: 1px; }
+  .funnel-i .r { font-size: 10.5px; color: var(--text-4); margin-top: 2px; }
+  .funnel-arrow { display: grid; place-items: center; color: var(--text-4); padding: 0 2px; }
+  .ch-dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 3px; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <!-- 状态漏斗 -->
+  <div class="card mb12">
+    <div class="card-hd" style="min-height:44px">
+      <i class="card-title-bar"></i><h3>需求状态漏斗</h3>
+      <span class="t-3 t-xs">近 7 天 · 共 328 条需求</span>
+      <div class="right">
+        <div class="seg"><span class="seg-i on">近 7 天</span><span class="seg-i">近 30 天</span><span class="seg-i">全部</span></div>
+      </div>
+    </div>
+    <div class="card-bd" style="padding:12px 16px">
+      <div class="row" style="gap:2px" id="funnel"></div>
+      <div class="row mt12 gap16 t-xs t-3">
+        <span>入池率 <b class="t-hot">62.5%</b></span>
+        <span>成组率 <b class="t-hot">71.2%</b></span>
+        <span>流标率 <b class="t-danger">4.6%</b></span>
+        <span>平均首报价 <b class="t-2">14 分钟</b></span>
+        <span>平均定标时长 <b class="t-2">38 分钟</b></span>
+        <span class="spacer"></span>
+        <span class="link">查看完整转化分析</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd" style="padding:0 16px">
+      <div class="tabs" style="border:none">
+        <div class="tab on">全部 <span class="cnt">12</span></div>
+        <div class="tab">拼车池中 <span class="cnt">4</span></div>
+        <div class="tab">竞价中 <span class="cnt">1</span></div>
+        <div class="tab">待定标 <span class="cnt">1</span></div>
+        <div class="tab">执行中 <span class="cnt">3</span></div>
+        <div class="tab">异常/流标 <span class="cnt">1</span></div>
+      </div>
+      <div class="right">
+        <div class="search" style="min-width:180px"><label><svg class="ic ic-14"><use href="#i-search"/></svg></label><input placeholder="需求号 / 线路"></div>
+        <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-filter"/></svg>高级筛选</button>
+        <a class="btn btn-sm btn-primary" href="demand-create.html"><svg class="ic ic-14"><use href="#i-plus"/></svg>新建需求</a>
+      </div>
+    </div>
+
+    <div class="row wrap" style="padding:10px 16px;gap:7px;border-bottom:1px solid var(--line-2)">
+      <span class="t-xs t-3">线路</span>
+      <span class="chip on" data-toggle>全部</span><span class="chip" data-toggle>无锡→苏州</span>
+      <span class="chip" data-toggle>上海→杭州</span><span class="chip" data-toggle>无锡→常州</span>
+      <span class="vline" style="height:18px"></span>
+      <span class="t-xs t-3">发运方式</span>
+      <span class="chip" data-toggle>拼车</span><span class="chip" data-toggle>整车</span>
+      <span class="vline" style="height:18px"></span>
+      <span class="t-xs t-3">时间</span>
+      <span class="chip on" data-toggle>近 7 天</span><span class="chip" data-toggle>本月</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="tb">
+        <thead><tr>
+          <th>需求号 / 来源订单</th><th>品类 · 吨位</th><th>线路</th><th>车型 · 里程</th>
+          <th>时间窗</th><th class="r">参考价 / 封顶</th><th>发运方式</th><th>分发渠道</th>
+          <th class="c">报价</th><th>状态</th><th style="width:132px">操作</th>
+        </tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+
+    <div class="card-ft">
+      <span class="t-xs t-3">共 12 条</span>
+      <span class="spacer"></span>
+      <div class="btn-group"><button class="btn btn-sm">上一页</button><button class="btn btn-sm on">1</button><button class="btn btn-sm">下一页</button></div>
+    </div>
+  </div>
+
+  <!-- 状态机说明 -->
+  <div class="card mt12">
+    <div class="card-hd" style="min-height:44px"><i class="card-title-bar purple"></i><h3>需求状态机（平台标准）</h3>
+      <span class="t-3 t-xs">渠道原始状态经映射引擎归一化为下列标准状态</span></div>
+    <div class="card-bd">
+      <div class="node-flow">
+        <div class="node-f done"><i class="dot"></i><div class="nt">草稿</div><div class="nd">DRAFT</div></div>
+        <div class="node-f done"><i class="dot"></i><div class="nt">待撮合</div><div class="nd">PENDING_MATCH</div></div>
+        <div class="node-f done"><i class="dot"></i><div class="nt">拼车池中</div><div class="nd">POOLING</div></div>
+        <div class="node-f done"><i class="dot"></i><div class="nt">已成组</div><div class="nd">GROUPED</div></div>
+        <div class="node-f now"><i class="dot"></i><div class="nt">渠道分发中</div><div class="nd">DISPATCHING</div></div>
+        <div class="node-f"><i class="dot"></i><div class="nt">竞价中</div><div class="nd">BIDDING</div></div>
+        <div class="node-f"><i class="dot"></i><div class="nt">已定标</div><div class="nd">AWARDED</div></div>
+        <div class="node-f"><i class="dot"></i><div class="nt">执行中</div><div class="nd">IN_EXECUTION</div></div>
+        <div class="node-f"><i class="dot"></i><div class="nt">已完成</div><div class="nd">COMPLETED</div></div>
+        <div class="node-f"><i class="dot"></i><div class="nt">已结算</div><div class="nd">SETTLED</div></div>
+      </div>
+      <div class="grid g3 mt16" style="gap:10px">
+        <div class="note"><b>流标 NO_BID</b><br>竞价截止无有效报价或全部超封顶价 → 阶梯加价重发（+3% / +5% / +8%）→ 仍失败转人工调度 + 兜底车队。</div>
+        <div class="note"><b>分发失败 DISPATCH_FAILED</b><br>渠道接口异常或熔断 → 自动切换备选渠道，消息进入重试队列（1s/4s/16s/64s/256s）。</div>
+        <div class="note"><b>拼车解散 DISSOLVED</b><br>截单时满载率 &lt; 60% 或成员 &lt; 2 → 解散，成员回退整车竞价或顺延下一时间窗。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({ active: 'demand-list', title: '运输需求管理', desc: '宏远钢构 · 全部运输需求与状态流转' });
+var M = MOCK;
+
+/* 漏斗 */
+var F = [
+  { v: 328, l: '已发布需求', r: '100%' },
+  { v: 205, l: '入拼车池', r: '62.5%' },
+  { v: 146, l: '成组成功', r: '71.2%' },
+  { v: 312, l: '渠道分发', r: '95.1%' },
+  { v: 298, l: '收到报价', r: '95.5%' },
+  { v: 284, l: '定标成交', r: '95.3%' },
+  { v: 271, l: '完成签收', r: '95.4%' }
+];
+document.getElementById('funnel').innerHTML = F.map(function (f, i) {
+  return (i ? '<div class="funnel-arrow">' + ZC.icon('chevronRight', 'ic-14') + '</div>' : '') +
+    '<div class="funnel-i' + (i === 1 ? ' on' : '') + '"><div class="v' + (i === 1 || i === 2 ? ' t-hot' : '') + '">' + f.v + '</div>' +
+    '<div class="l">' + f.l + '</div><div class="r">转化 ' + f.r + '</div></div>';
+}).join('');
+
+/* 列表 */
+var chMap = { POOLING: [], GROUPED: [], DISPATCHING: ['CH_GT', 'CH_YMM', 'CH_LG'], BIDDING: ['CH_GT', 'CH_YMM', 'CH_LG'], AWARDED: ['CH_LG'], IN_EXECUTION: ['CH_GT'], COMPLETED: ['CH_ZJ'], SETTLED: ['CH_GT'], NO_BID: ['CH_YMM', 'CH_HHT'] };
+document.getElementById('tb').innerHTML = M.demands.map(function (d) {
+  var c = M.cat(d.cat), v = M.veh(d.vehicle);
+  var chs = (chMap[d.status] || []).map(function (code) {
+    var ch = M.ch(code);
+    return '<span class="tag tag-outline" style="height:19px;font-size:10.5px"><i class="ch-dot" style="background:' + ch.color + '"></i>' + ch.short + '</span>';
+  }).join(' ') || '<span class="t-4 t-xs">未分发</span>';
+
+  var ops = '';
+  if (d.status === 'POOLING') ops = '<a class="btn btn-xs btn-hot" href="carpool-center.html">拼车池</a> <button class="btn btn-xs">退出拼车</button>';
+  else if (d.status === 'BIDDING') ops = '<a class="btn btn-xs btn-primary" href="bidding-hall.html">去定标</a> <button class="btn btn-xs">改价</button>';
+  else if (d.status === 'NO_BID') ops = '<button class="btn btn-xs btn-line">加价重发</button> <button class="btn btn-xs">转兜底</button>';
+  else if (d.status === 'IN_EXECUTION' || d.status === 'AWARDED') ops = '<a class="btn btn-xs btn-line" href="waybill-detail.html">跟踪</a> <button class="btn btn-xs">催单</button>';
+  else if (d.status === 'DISPATCHING') ops = '<button class="btn btn-xs">分发详情</button> <button class="btn btn-xs">取消</button>';
+  else ops = '<a class="btn btn-xs" href="waybill-detail.html">详情</a> <a class="btn btn-xs" href="settlement.html">对账</a>';
+
+  return '<tr>' +
+    '<td><span class="no">' + d.no + '</span><div class="cell-2">' + d.po + ' · ' + d.created + '</div></td>' +
+    '<td><div class="row" style="gap:5px"><i style="width:6px;height:6px;border-radius:2px;background:' + c.color + '"></i><b>' + c.name + '</b></div>' +
+      '<div class="cell-2"><span class="num">' + d.weight + '</span>t · ' + d.qty + '</div></td>' +
+    '<td><div class="row t-sm" style="gap:4px"><b>' + d.from + '</b>' + ZC.icon('arrowRight', 'ic-14') + '<b>' + d.to + '</b></div>' +
+      '<div class="cell-2 ell" style="max-width:130px">' + d.dest + '</div></td>' +
+    '<td><div class="t-sm">' + v.name + '</div><div class="cell-2"><span class="num">' + d.dist + '</span> km</div></td>' +
+    '<td><div class="t-xs num">' + d.win + '</div><div class="cell-2">到货 ' + d.arrive + '</div></td>' +
+    '<td class="r"><b class="num">¥' + ZC.money(d.ref) + '</b><div class="cell-2">封顶 ¥' + ZC.money(d.cap) + '</div></td>' +
+    '<td>' + (d.pool
+      ? '<span class="tag tag-hot"><svg class="ic ic-14"><use href="#i-users"/></svg>拼车</span>' + (d.group ? '<div class="cell-2 no">' + d.group + '</div>' : '')
+      : '<span class="tag tag-steel">整车</span>') + '</td>' +
+    '<td>' + chs + '</td>' +
+    '<td class="c">' + (d.bids ? '<b class="num t-brand">' + d.bids + '</b>' : '<span class="t-4">—</span>') + '</td>' +
+    '<td>' + ZC.st(d.status) + '</td>' +
+    '<td>' + ops + '</td></tr>';
+}).join('');
+</script>
+</body>
+</html>

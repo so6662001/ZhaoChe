@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拼车组详情</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .hd-card { border: 1px solid var(--hot); border-radius: var(--r); background: linear-gradient(100deg, #fff6f0, #fff); overflow: hidden; }
+  .formula { background: #fafbfd; border: 1px solid var(--line-2); border-radius: 8px; padding: 11px 12px; font-size: 11.5px; line-height: 1.9; }
+  .formula .op { color: var(--text-3); }
+  .formula b { font-family: var(--mono); }
+  .fee-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px dashed var(--line-2); }
+  .fee-row:last-child { border-bottom: none; }
+  .seq-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line-2); }
+  .seq-item:last-child { border-bottom: none; }
+  .seq-badge { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: none;
+    font-size: 11.5px; font-weight: 700; }
+  .risk-i { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line-2); font-size: 11.5px; }
+  .risk-i:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <!-- 组头 -->
+  <div class="hd-card mb12">
+    <div style="padding:14px 16px">
+      <div class="row">
+        <svg class="ic ic-24 t-hot"><use href="#i-users"/></svg>
+        <div>
+          <div class="row gap6"><span class="no b7" style="font-size:16px">CP240815003</span>
+            <span class="tag tag-hot tag-lg tag-dot">组队中</span>
+            <span class="tag tag-outline tag-lg">17.5m 半挂平板 · 核载 35t</span>
+            <span class="tag tag-outline tag-lg">3 票 / 3 个卸点</span>
+            <span class="tag tag-outline tag-lg">撮合分 92.4</span>
+          </div>
+          <div class="t-2 mt4" style="font-size:12.5px">
+            无锡东方钢材城·3号库 <svg class="ic ic-14" style="vertical-align:-2px"><use href="#i-arrowRight"/></svg>
+            苏州吴中 · 苏州相城 · 常州武进 &nbsp;|&nbsp; 合并里程 168km（基准 86km，绕行 1.95 倍内部路径）
+          </div>
+        </div>
+        <span class="spacer"></span>
+        <div class="right-txt">
+          <div class="t-xs t-3">截单倒计时（08-16 02:00）</div>
+          <span class="countdown" data-end="0" data-cls="hot" id="cd" style="font-size:15px"></span>
+          <div class="t-xs t-3 mt4">锁定后不可退出</div>
+        </div>
+        <button class="btn btn-line">提前锁定成组</button>
+        <a class="btn btn-hot" href="carpool-match.html"><svg class="ic ic-14"><use href="#i-magic"/></svg>优化方案</a>
+      </div>
+      <div class="grid g6 mt16" style="gap:12px">
+        <div class="kv-box"><div class="t-xs t-3">满载率</div>
+          <div class="row" style="gap:4px"><b class="num t-hot" style="font-size:19px">76.6%</b></div>
+          <div class="pbar mt4"><i class="hot" style="width:76.6%"></i></div></div>
+        <div class="kv-box"><div class="t-xs t-3">已装 / 核载</div><div class="num b7" style="font-size:19px">26.8<span class="t-3" style="font-size:12px"> / 35 t</span></div>
+          <div class="t-xs t-3">还可装 8.2t</div></div>
+        <div class="kv-box"><div class="t-xs t-3">拼车总运费</div><div class="num b7" style="font-size:19px">¥2,380</div>
+          <div class="t-xs t-3">88.8 元/吨</div></div>
+        <div class="kv-box"><div class="t-xs t-3">整车分别发运</div><div class="num b6 t-3" style="font-size:19px">¥2,790</div>
+          <div class="t-xs t-3">104.1 元/吨</div></div>
+        <div class="kv-box" style="background:var(--ok-1);border-color:#b8e8d0"><div class="t-xs" style="color:#087a4a">全组节省</div>
+          <div class="num b7 t-ok" style="font-size:19px">¥410</div><div class="t-xs t-ok">-14.7%</div></div>
+        <div class="kv-box"><div class="t-xs t-3">平台拼车分成</div><div class="num b6" style="font-size:19px">¥61.5</div>
+          <div class="t-xs t-3">节省额 × 15%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 372px;align-items:start">
+    <div class="col gap12">
+      <!-- 装载方案 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar"></i><h3>装载方案</h3>
+          <span class="t-3 t-xs">按 LIFO 原则排布：最后卸的靠车头，最先卸的靠车尾</span>
+          <div class="right"><div class="seg"><span class="seg-i on">俯视图</span><span class="seg-i">侧视图</span><span class="seg-i">3D</span></div></div>
+        </div>
+        <div class="card-bd">
+          <div id="truck2d"></div>
+          <div class="grid g4 mt12" style="gap:10px">
+            <div class="kv-box"><div class="t-xs t-3">重量利用率</div><div class="num b7">76.6%</div>
+              <div class="t-xs t-3">26.8 / 35 t</div></div>
+            <div class="kv-box"><div class="t-xs t-3">长度利用率</div><div class="num b7">71.4%</div>
+              <div class="t-xs t-3">12.5 / 17.5 m</div></div>
+            <div class="kv-box"><div class="t-xs t-3">重心偏移</div><div class="num b7 t-ok">+0.3 m</div>
+              <div class="t-xs t-ok">在允许范围（±0.8m）</div></div>
+            <div class="kv-box"><div class="t-xs t-3">加固要求</div><div class="b6 mt4" style="font-size:12px">木方垫层 + 卷板鞍座</div>
+              <div class="t-xs t-3">捆材上层需绑扎 6 道</div></div>
+          </div>
+          <div class="alert alert-warn mt12">
+            <svg class="ic ic-14"><use href="#i-info"/></svg>
+            <div><b>钢铁混装约束校验</b>：热轧卷（12.6t）压底 + 角钢/螺纹钢上层，符合品类兼容矩阵；
+              本组无镀锌/彩涂类，<b>无需防雨布</b>；最长件 9m ≤ 车厢 17.5m，无超长报备需求。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 路径与顺序 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar purple"></i><h3>装卸顺序与路径</h3>
+          <span class="t-3 t-xs">2-opt 优化 · 总里程 168km · 预计总时长 5.8h</span>
+        </div>
+        <div class="card-bd">
+          <div class="grid" style="grid-template-columns:1fr 330px;gap:14px">
+            <div id="map3"></div>
+            <div>
+              <div id="seq"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 成员明细 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar hot"></i><h3>成员与费用分摊明细</h3>
+          <span class="tag tag-brand">全程留痕，成员可下载分摊说明</span>
+          <div class="right"><button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-download"/></svg>导出分摊单</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb">
+            <thead><tr>
+              <th>卸序</th><th>货主 / 需求号</th><th>品类 · 件型</th><th class="r">吨位</th><th class="r">吨位占比</th>
+              <th class="r">专属绕行</th><th class="c">占用点数</th><th class="r">基础池分摊</th><th class="r">绕行池</th>
+              <th class="r">装卸池</th><th class="r">应付合计</th><th class="r">整车参考</th><th class="r">节省</th>
+            </tr></thead>
+            <tbody id="mtb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col gap12">
+      <!-- 分摊计算 -->
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>分摊计算过程</h3>
+          <span class="tag tag-ok">规则透明</span></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="formula">
+            <div>F<sub>total</sub> = <b>¥2,380.00</b> <span class="op">（拼车组中标运费）</span></div>
+            <div class="divider" style="margin:7px 0"></div>
+            <div>① 基础池 F<sub>base</sub> = 2,380 × 80% = <b>¥1,904.00</b> <span class="op">按吨位</span></div>
+            <div>② 绕行池 F<sub>detour</sub> = 2,380 × 12% = <b>¥285.60</b> <span class="op">按专属绕行里程</span></div>
+            <div>③ 装卸池 F<sub>stop</sub> = 2,380 × 8% = <b>¥190.40</b> <span class="op">按占用点数</span></div>
+            <div class="divider" style="margin:7px 0"></div>
+            <div>Σ吨位 = <b>26.8 t</b> ｜ Σ绕行 = <b>60 km</b> ｜ Σ点数 = <b>3</b></div>
+            <div class="divider" style="margin:7px 0"></div>
+            <div class="t-2">示例 · 宏远钢构（热轧卷 12.6t，绕行 0km，1 点）：</div>
+            <div>Fee = 1,904×(12.6/26.8) + 285.6×(0/60) + 190.4×(1/3)</div>
+            <div>　　 = 895.31 + 0 + 63.47 = <b class="t-brand">¥958.78</b></div>
+            <div class="t-3">尾差 +45.22 归入最大吨位成员 → 实付 <b>¥1,004.00</b></div>
+          </div>
+          <div class="alert alert-ok mt12" style="padding:9px 11px;font-size:11.5px">
+            <svg class="ic ic-14"><use href="#i-shield"/></svg>
+            <div><b>保护条款校验通过</b>：三票分摊价分别为独运参考价的 <b>85.1% / 85.6% / 85.3%</b>，均 ≤ 95% 上限。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 每成员节省 -->
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>各成员节省对比</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div id="saveBar"></div>
+          <div class="divider"></div>
+          <div id="donut2"></div>
+        </div>
+      </div>
+
+      <!-- 规则与风险 -->
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar danger"></i><h3>退出与重组规则</h3></div>
+        <div class="card-bd" style="padding:10px 14px">
+          <div class="risk-i"><svg class="ic ic-14 t-ok" style="flex:none;margin-top:2px"><use href="#i-checkCircle"/></svg>
+            <div><b>组队中（当前）</b>：可自由退出，无违约成本；退出后拼车组重新撮合。</div></div>
+          <div class="risk-i"><svg class="ic ic-14 t-warn" style="flex:none;margin-top:2px"><use href="#i-alert"/></svg>
+            <div><b>锁定后退出</b>：承担该票基础运费 × 30% 违约分摊，余额由剩余成员按吨位重新分摊。</div></div>
+          <div class="risk-i"><svg class="ic ic-14 t-purple" style="flex:none;margin-top:2px"><use href="#i-scale"/></svg>
+            <div><b>过磅差异 &gt; 3%</b>：按实际过磅吨位重算全组分摊，差额在结算单中体现。</div></div>
+          <div class="risk-i"><svg class="ic ic-14 t-danger" style="flex:none;margin-top:2px"><use href="#i-closeCircle"/></svg>
+            <div><b>途中拒收</b>：该票运费全额由其自行承担，二次配送 / 返程费用另计。</div></div>
+          <div class="risk-i"><svg class="ic ic-14 t-info" style="flex:none;margin-top:2px"><use href="#i-swap"/></svg>
+            <div><b>降级为整车</b>：成员流失至仅剩 1 票时，拼车组解散，按整车价重新竞价，原报价失效。</div></div>
+        </div>
+      </div>
+
+      <!-- 操作日志 -->
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar purple"></i><h3>拼车组操作日志</h3></div>
+        <div class="card-bd" style="padding:12px 16px">
+          <div class="timeline" id="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({ active: 'carpool-detail', title: '拼车组详情 · CP240815003', desc: '装载方案 / 路径顺序 / 费用分摊全过程可视化' });
+var M = MOCK, g = M.grp('CP240815003');
+document.getElementById('cd').dataset.end = Date.now() + 9 * 3600e3;
+ZC.countdown('.countdown');
+
+/* 车厢俯视图（SVG 自绘） */
+(function () {
+  var el = document.getElementById('truck2d');
+  var W = el.clientWidth || 800, H = 132;
+  var padL = 96, padR = 20, bedY = 34, bedH = 62;
+  var bedW = W - padL - padR;
+  var CAP_LEN = 17.5;
+  /* 装车顺序：最后卸的先装（靠车头） */
+  var load = [
+    { biz: '宏远钢构', cat: 'REBAR', w: 8.4, len: 4.2, unload: 3, to: '常州武进', mine: true },
+    { biz: '宏远钢构', cat: 'ANGLE', w: 5.6, len: 3.0, unload: 2, to: '苏州相城', mine: true },
+    { biz: '宏远钢构', cat: 'HRC', w: 12.6, len: 5.3, unload: 1, to: '苏州吴中', mine: true }
+  ];
+  var used = load.reduce(function (a, b) { return a + b.len; }, 0);
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:' + H + 'px">';
+  /* 驾驶室 */
+  s += '<g><rect x="14" y="' + (bedY - 8) + '" width="66" height="' + (bedH + 8) + '" rx="8" fill="#2b3a55"/>' +
+    '<rect x="24" y="' + (bedY - 2) + '" width="46" height="22" rx="4" fill="#8fb4e8" opacity=".85"/>' +
+    '<text x="47" y="' + (bedY + 48) + '" text-anchor="middle" font-size="10" fill="#c8d4e8">车头</text>' +
+    '<circle cx="34" cy="' + (bedY + bedH + 6) + '" r="9" fill="#1a2334"/><circle cx="34" cy="' + (bedY + bedH + 6) + '" r="4" fill="#5a6884"/>' +
+    '<circle cx="66" cy="' + (bedY + bedH + 6) + '" r="9" fill="#1a2334"/><circle cx="66" cy="' + (bedY + bedH + 6) + '" r="4" fill="#5a6884"/></g>';
+  /* 车厢 */
+  s += '<rect x="' + padL + '" y="' + bedY + '" width="' + bedW + '" height="' + bedH + '" rx="5" fill="#f2f5fa" stroke="#b9c4d6" stroke-width="2"/>';
+  /* 车轴 */
+  [0.62, 0.72, 0.82].forEach(function (r) {
+    var cx = padL + bedW * r;
+    s += '<circle cx="' + cx.toFixed(0) + '" cy="' + (bedY + bedH + 6) + '" r="9" fill="#1a2334"/>' +
+      '<circle cx="' + cx.toFixed(0) + '" cy="' + (bedY + bedH + 6) + '" r="4" fill="#5a6884"/>';
+  });
+  /* 货物 */
+  var x = padL + 3;
+  var COL = ['#1b5af5', '#ff6b2c', '#0fa968', '#7c5cfc'];
+  load.forEach(function (it, i) {
+    var w = it.len / CAP_LEN * bedW;
+    var c = M.cat(it.cat).color;
+    s += '<g><rect x="' + x.toFixed(1) + '" y="' + (bedY + 4) + '" width="' + (w - 3).toFixed(1) + '" height="' + (bedH - 8) +
+      '" rx="4" fill="' + c + '" opacity=".92"/>' +
+      '<rect x="' + x.toFixed(1) + '" y="' + (bedY + 4) + '" width="' + (w - 3).toFixed(1) + '" height="' + (bedH - 8) +
+      '" rx="4" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"/>' +
+      '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (bedY + 23) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">' +
+      M.cat(it.cat).name + '</text>' +
+      '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (bedY + 38) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="SF Mono,Menlo,monospace">' +
+      it.w + 't</text>' +
+      '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (bedY + 52) + '" text-anchor="middle" font-size="9.5" fill="rgba(255,255,255,.9)">卸' + it.unload + ' ' + it.to + '</text></g>';
+    x += w;
+  });
+  /* 空余 */
+  var rest = (CAP_LEN - used) / CAP_LEN * bedW;
+  s += '<rect x="' + x.toFixed(1) + '" y="' + (bedY + 4) + '" width="' + (rest - 3).toFixed(1) + '" height="' + (bedH - 8) +
+    '" rx="4" fill="none" stroke="#c3cdde" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+    '<text x="' + (x + rest / 2).toFixed(1) + '" y="' + (bedY + 30) + '" text-anchor="middle" font-size="11" fill="#8b95a8">可再装</text>' +
+    '<text x="' + (x + rest / 2).toFixed(1) + '" y="' + (bedY + 45) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#ff6b2c">8.2t</text>';
+  /* 标尺 */
+  s += '<line x1="' + padL + '" y1="' + (bedY - 12) + '" x2="' + (padL + bedW) + '" y2="' + (bedY - 12) + '" stroke="#b9c4d6" stroke-width="1"/>' +
+    '<text x="' + (padL + bedW / 2) + '" y="' + (bedY - 17) + '" text-anchor="middle" font-size="10" fill="#8b95a8">车厢长度 17.5 m · 核定载重 35 t（安全系数 0.98 → 上限 34.3t）</text>';
+  s += '<text x="' + padL + '" y="' + (bedY + bedH + 26) + '" font-size="10" fill="#8b95a8">← 车头方向（最后卸）</text>' +
+    '<text x="' + (padL + bedW) + '" y="' + (bedY + bedH + 26) + '" text-anchor="end" font-size="10" fill="#8b95a8">车尾（最先卸）→</text>';
+  el.innerHTML = s + '</svg>';
+})();
+
+/* 顺序 */
+var SEQ = [
+  { t: '装货', n: 'W', c: 'var(--ink)', title: '无锡东方钢材城·3号库', d: '08-16 08:00 到仓取号 → 天车装车 3 票 → 过磅 → 出场', sub: '预计 2.0h（含排队 0.6h）' },
+  { t: '卸货 1', n: '1', c: 'var(--hot)', title: '苏州吴中区越溪工业园', d: '宏远钢构 · 热轧卷 12.6t · 随车吊卸货', sub: '86km · 预计 08-16 12:20 到达' },
+  { t: '卸货 2', n: '2', c: 'var(--hot)', title: '苏州相城区黄埭镇', d: '宏远钢构 · 角钢 5.6t · 现场叉车', sub: '+32km · 预计 14:10 到达' },
+  { t: '卸货 3', n: '3', c: 'var(--ok)', title: '常州武进区西太湖', d: '宏远钢构 · 螺纹钢 8.4t · 现场天车', sub: '+50km · 预计 16:40 到达 · 全程 168km' }
+];
+document.getElementById('seq').innerHTML = SEQ.map(function (s) {
+  return '<div class="seq-item"><span class="seq-badge" style="background:' + s.c + ';color:#fff">' + s.n + '</span>' +
+    '<div class="f1"><div class="row gap6"><b style="font-size:12.3px">' + s.title + '</b>' +
+    '<span class="tag tag-outline" style="height:17px;font-size:10px">' + s.t + '</span></div>' +
+    '<div class="t-xs t-2 mt4">' + s.d + '</div><div class="t-xs t-4">' + s.sub + '</div></div></div>';
+}).join('');
+
+/* 成员表 */
+var TW = 26.8, TD = 60, TS = 3, FB = 1904, FD = 285.6, FS = 190.4;
+var rows = [
+  { biz: '宏远钢构', no: 'TD24081500231', cat: 'HRC', piece: '2 卷 / 6.3t 单卷', w: 12.6, detour: 0, stop: 1, solo: 1180, share: 1004, seq: 1 },
+  { biz: '宏远钢构', no: 'TD24081400192', cat: 'ANGLE', piece: '42 支 / 6m', w: 5.6, detour: 18, stop: 1, solo: 720, share: 614, seq: 2 },
+  { biz: '宏远钢构', no: 'TD24081500244', cat: 'REBAR', piece: '4 捆 / 9m', w: 8.4, detour: 42, stop: 1, solo: 890, share: 762, seq: 3 }
+];
+document.getElementById('mtb').innerHTML = rows.map(function (r) {
+  var b = FB * r.w / TW, d = FD * r.detour / TD, s = FS * r.stop / TS;
+  return '<tr><td><span class="seq-badge" style="background:var(--hot);color:#fff;width:20px;height:20px;font-size:10.5px">' + r.seq + '</span></td>' +
+    '<td><b>' + r.biz + '</b><div class="cell-2 no">' + r.no + '</div></td>' +
+    '<td><div class="row" style="gap:5px"><i style="width:6px;height:6px;border-radius:2px;background:' + M.cat(r.cat).color + '"></i>' + M.cat(r.cat).name + '</div>' +
+    '<div class="cell-2">' + r.piece + '</div></td>' +
+    '<td class="r num b6">' + r.w + ' t</td>' +
+    '<td class="r num t-3">' + ZC.pct(r.w / TW, 1) + '</td>' +
+    '<td class="r num t-3">' + r.detour + ' km</td>' +
+    '<td class="c num t-3">' + r.stop + '</td>' +
+    '<td class="r num">' + b.toFixed(2) + '</td>' +
+    '<td class="r num">' + d.toFixed(2) + '</td>' +
+    '<td class="r num">' + s.toFixed(2) + '</td>' +
+    '<td class="r"><b class="num" style="font-size:13px">¥' + ZC.money(r.share) + '</b></td>' +
+    '<td class="r num t-3">¥' + ZC.money(r.solo) + '</td>' +
+    '<td class="r"><span class="tag tag-ok">-¥' + (r.solo - r.share) + ' (' + ZC.pct((r.solo - r.share) / r.solo, 1) + ')</span></td></tr>';
+}).join('') +
+  '<tr style="background:#fafbfd"><td></td><td class="b7">合计 3 票</td><td></td><td class="r num b7">26.8 t</td>' +
+  '<td class="r num">100%</td><td class="r num">60 km</td><td class="c num">3</td>' +
+  '<td class="r num b6">1,904.00</td><td class="r num b6">285.60</td><td class="r num b6">190.40</td>' +
+  '<td class="r"><b class="num t-brand" style="font-size:13px">¥2,380</b></td><td class="r num b6">¥2,790</td>' +
+  '<td class="r"><b class="t-ok num">-¥410 (14.7%)</b></td></tr>';
+
+/* 图 */
+ZC.draw(function () {
+  ZC.map('#map3', {
+    height: 246,
+    nodes: [
+      { x: 16, y: 40, type: 'wh', name: '无锡库', sub: '08:00 装车' },
+      { x: 46, y: 26, type: 'stop', label: '1', name: '苏州吴中', sub: '12:20' },
+      { x: 68, y: 44, type: 'stop', label: '2', name: '苏州相城', sub: '14:10' },
+      { x: 40, y: 74, type: 'dest', name: '常州武进', sub: '16:40' }
+    ],
+    route: [[16, 40], [30, 32], [46, 26]],
+    plan: [[46, 26], [58, 34], [68, 44], [54, 60], [40, 74]],
+    legend: [['提货仓', '#1b5af5'], ['卸货点', '#ff6b2c'], ['终点', '#0fa968'], ['已规划', '#9db6e8']]
+  });
+  ZC.hbar('#saveBar', {
+    thin: true, items: rows.map(function (r, i) {
+      return { name: r.biz + ' · ' + M.cat(r.cat).name, value: r.solo - r.share, text: '-¥' + (r.solo - r.share), color: ['#1b5af5', '#ff6b2c', '#0fa968'][i] };
+    })
+  });
+  ZC.donut('#donut2', {
+    size: 122, thick: 17, center: '26.8t', centerSub: '总载重',
+    items: rows.map(function (r, i) {
+      return { name: M.cat(r.cat).name + ' ' + r.w + 't', value: r.w, color: M.cat(r.cat).color };
+    }).concat([{ name: '空余 8.2t', value: 8.2, color: '#e5e9f1' }])
+  });
+});
+
+/* 日志 */
+var LOG = [
+  { s: 'now', t: '撮合引擎第 14 次增量计算', d: '08-15 15:42 · 新增候选：苏合建材 9.8t（适配 93），采纳后满载率可达 93.3%' },
+  { s: 'done', t: '宏远钢构 TD24081400192 加入拼车组', d: '08-15 15:40 · 角钢 5.6t · 满载率 60.0% → 76.6%' },
+  { s: 'done', t: '路径重排（2-opt）', d: '08-15 15:40 · 卸货顺序调整为 吴中 → 相城 → 武进，里程 182km → 168km' },
+  { s: 'done', t: '宏远钢构 TD24081500244 加入拼车组', d: '08-15 15:20 · 螺纹钢 8.4t · 满载率 36.0% → 60.0%' },
+  { s: 'done', t: '拼车组创建（系统自动）', d: '08-15 14:40 · 首票 TD24081500231 热轧卷 12.6t · 车型 17.5m 半挂平板' }
+];
+document.getElementById('log').innerHTML = LOG.map(function (l) {
+  return '<div class="tl-item ' + l.s + '"><div class="tl-t">' + l.t + '</div><div class="tl-d">' + l.d + '</div></div>';
+}).join('');
+</script>
+</body>
+</html>

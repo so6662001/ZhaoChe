@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三方渠道对接管理</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .ch-card { border: 1px solid var(--line); border-radius: var(--r); background: #fff; overflow: hidden; position: relative; }
+  .ch-card.gray { background: #fdfdfe; }
+  .ch-top { padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--line-2); }
+  .ch-logo { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; color: #fff; flex: none; font-weight: 800; font-size: 13px; }
+  .cap { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; padding: 2px 6px; border-radius: 4px;
+    background: var(--line-2); color: var(--text-2); }
+  .cap.y { background: var(--ok-1); color: #0a8a54; }
+  .cap.n { background: #f6f7f9; color: var(--text-4); text-decoration: line-through; }
+  .cap.k { background: var(--brand-1); color: var(--brand); }
+  .mx td, .mx th { font-size: 11.5px; text-align: center; }
+  .mx td:first-child, .mx th:first-child { text-align: left; }
+  .yes { color: var(--ok); font-weight: 700; }
+  .no { color: var(--text-4); }
+  .strategy { border: 1px dashed var(--line); border-radius: 8px; padding: 11px 12px; }
+  .strategy.on { border-style: solid; border-color: var(--brand); background: var(--brand-1); }
+  .sop-i { display: flex; gap: 9px; padding: 8px 0; border-bottom: 1px dashed var(--line-2); font-size: 11.8px; }
+  .sop-i:last-child { border-bottom: none; }
+  .sop-n { width: 20px; height: 20px; border-radius: 50%; background: var(--ok-1); color: var(--ok);
+    font-size: 10.5px; font-weight: 700; display: grid; place-items: center; flex: none; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="alert alert-brand mb12">
+    <svg class="ic ic-18"><use href="#i-plug"/></svg>
+    <div><b>平台定位提醒</b>：我们不承运、不管理车辆与司机，所有运力来自第三方平台。
+      渠道适配层的职责是 <b>协议翻译 + 状态归一 + 幂等可补偿</b>，业务域完全不感知渠道差异。
+      <b>拼车运单仅可分发给支持「多点装卸」能力的渠道。</b></div>
+  </div>
+
+  <div class="grid g6 mb12">
+    <div class="kpi"><div class="kpi-label">已对接渠道</div><div class="kpi-val">6<span class="kpi-unit">家</span></div>
+      <div class="kpi-sub">4 启用 · 1 灰度 · 1 兜底</div><div class="kpi-ico"><svg class="ic ic-18"><use href="#i-plug"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">线路覆盖</div><div class="kpi-val">186<span class="kpi-unit">条</span></div>
+      <div class="kpi-sub">覆盖率 94.2%（12 条待补）</div><div class="kpi-ico info"><svg class="ic ic-18"><use href="#i-route"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">今日推单</div><div class="kpi-val">126<span class="kpi-unit">次</span></div>
+      <div class="kpi-sub">并发广播 Top-3 为主</div><div class="kpi-ico purple"><svg class="ic ic-18"><use href="#i-swap"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">支持多点装卸</div><div class="kpi-val">5<span class="kpi-unit">/ 6 家</span></div>
+      <div class="kpi-sub t-hot">拼车可用运力池</div><div class="kpi-ico hot"><svg class="ic ic-18"><use href="#i-users"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">平均返佣率</div><div class="kpi-val">2.3<span class="kpi-unit">%</span></div>
+      <div class="kpi-sub">月度信息服务费 ¥12.8w</div><div class="kpi-ico ok"><svg class="ic ic-18"><use href="#i-coin"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">熔断次数（7 天）</div><div class="kpi-val">3<span class="kpi-unit">次</span></div>
+      <div class="kpi-sub t-warn">均为中吉物流联盟</div><div class="kpi-ico warn"><svg class="ic ic-18"><use href="#i-shield"/></svg></div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 356px;align-items:start">
+    <div class="col gap12">
+      <!-- 渠道卡片 -->
+      <div class="row">
+        <h3 style="font-size:14px">渠道清单与能力</h3>
+        <span class="spacer"></span>
+        <div class="seg"><span class="seg-i on">卡片</span><span class="seg-i">表格</span></div>
+        <button class="btn btn-sm btn-primary"><svg class="ic ic-14"><use href="#i-plus"/></svg>接入新渠道</button>
+      </div>
+      <div class="grid g2" style="gap:12px" id="chs"></div>
+
+      <!-- 能力矩阵 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar purple"></i><h3>能力矩阵（Capability Matrix）</h3>
+          <span class="t-3 t-xs">路由时按此矩阵过滤候选渠道，新渠道接入零代码</span>
+          <div class="right"><button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-download"/></svg>导出</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb compact mx">
+            <thead><tr><th>能力项 / 渠道</th><th>钢途专线</th><th>运帮货运</th><th>路歌货运</th><th>货好拖</th><th>中吉联盟</th><th>兜底车队</th></tr></thead>
+            <tbody id="mx"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col gap12">
+      <!-- 路由策略 -->
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>渠道路由策略</h3>
+          <div class="right"><span class="link t-xs">编辑</span></div></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="col gap8">
+            <div class="strategy on">
+              <div class="row"><b style="font-size:12.3px">并发广播 Top-N</b>
+                <span class="spacer"></span><span class="tag tag-brand">默认 · N=3</span></div>
+              <div class="t-xs t-2 mt4">同时分发给排序最高的 3 家，谁先给出满意报价谁得。<b>时效优先</b>，需分布式锁防重复定标。</div>
+            </div>
+            <div class="strategy">
+              <div class="row"><b style="font-size:12.3px">阶梯分发</b>
+                <span class="spacer"></span><span class="tag">T=15min</span></div>
+              <div class="t-xs t-2 mt4">先发 Top-1，超时未报价再追加下一家。保护渠道关系、避免价格互踩。</div>
+            </div>
+            <div class="strategy">
+              <div class="row"><b style="font-size:12.3px">独家直发（协议价）</b>
+                <span class="spacer"></span><span class="tag">钢途专线</span></div>
+              <div class="t-xs t-2 mt4">专线渠道走 fixed_price 一价直发，不进入竞价。</div>
+            </div>
+            <div class="strategy">
+              <div class="row"><b style="font-size:12.3px">兜底</b>
+                <span class="spacer"></span><span class="tag">自动</span></div>
+              <div class="t-xs t-2 mt4">全部流标 → 自有/合作车队 + 人工调度介入。</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="t-xs t-3 mb8">排序权重</div>
+          <div id="wt"></div>
+        </div>
+      </div>
+
+      <!-- 过滤链 -->
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar hot"></i><h3>候选集过滤链</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="timeline" style="padding-left:20px">
+            <div class="tl-item done" style="padding-bottom:10px"><div class="tl-t">全部启用渠道　<b class="num">6</b></div>
+              <div class="tl-d">status = ENABLED / GRAY</div></div>
+            <div class="tl-item done" style="padding-bottom:10px"><div class="tl-t">∩ 支持该车型　<b class="num">6</b></div>
+              <div class="tl-d">17.5m 半挂平板</div></div>
+            <div class="tl-item done" style="padding-bottom:10px"><div class="tl-t">∩ 覆盖该线路　<b class="num">5</b></div>
+              <div class="tl-d">无锡 → 苏州（排除 1 家未覆盖）</div></div>
+            <div class="tl-item done" style="padding-bottom:10px"><div class="tl-t">∩ 支持多点装卸　<b class="num t-hot">4</b></div>
+              <div class="tl-d">拼车单硬条件（排除货好拖）</div></div>
+            <div class="tl-item done" style="padding-bottom:10px"><div class="tl-t">∩ 支持磅单　<b class="num">3</b></div>
+              <div class="tl-d">钢铁场景要求（排除路歌）</div></div>
+            <div class="tl-item now" style="padding-bottom:0"><div class="tl-t">∩ 未超配额 / 未熔断　<b class="num t-ok">3</b></div>
+              <div class="tl-d">最终候选：钢途 / 运帮 / 兜底车队</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 接入 SOP -->
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>新渠道接入 SOP</h3></div>
+        <div class="card-bd" style="padding:10px 14px">
+          <div class="sop-i"><span class="sop-n">1</span><div>商务协议：费率 / 返佣 / 结算方式 / SLA 条款</div></div>
+          <div class="sop-i"><span class="sop-n">2</span><div>填写能力矩阵问卷 → 录入 <code>carrier_channel</code></div></div>
+          <div class="sop-i"><span class="sop-n">3</span><div>配置状态映射表 <code>channel_status_mapping</code></div></div>
+          <div class="sop-i"><span class="sop-n">4</span><div>沙箱联调 6 个必过用例：推单 / 报价 / 定标 / 轨迹 / 回单 / 对账</div></div>
+          <div class="sop-i"><span class="sop-n">5</span><div>灰度：单线路 5% 流量，观察 3 天（成功率 ≥ 99%、首报价 P90 ≤ 30min）</div></div>
+          <div class="sop-i"><span class="sop-n">6</span><div>全量：进入路由候选，纳入评分与熔断</div></div>
+          <div class="sop-i"><span class="sop-n">7</span><div>周度渠道评分排名，末位淘汰</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>渠道评分对比</h3></div>
+        <div class="card-bd" style="padding:12px 14px"><div id="score"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({
+  active: 'channel-manage', title: '第三方渠道对接管理', desc: '渠道能力矩阵 · 路由策略 · 评分与配额',
+  role: { name: '王运营', desc: '平台运营 · 渠道管理', abbr: '王', color: 'green' }
+});
+var M = MOCK;
+
+document.getElementById('chs').innerHTML = M.channelStats.map(function (c) {
+  var ch = M.ch(c.code);
+  var st = c.status === 'ENABLED' ? ['tag-ok', '启用'] : c.status === 'GRAY' ? ['tag-warn', '灰度中'] : ['tag', '停用'];
+  return '<div class="ch-card' + (c.status === 'GRAY' ? ' gray' : '') + '">' +
+    (c.code === 'CH_GT' ? '<span class="ribbon">评分第一</span>' : '') +
+    '<div class="ch-top">' +
+      '<div class="ch-logo" style="background:' + ch.color + '">' + c.name.slice(0, 1) + '</div>' +
+      '<div class="f1" style="min-width:0">' +
+        '<div class="row gap6"><b style="font-size:13.5px">' + c.name + '</b><span class="tag ' + st[0] + '">' + st[1] + '</span></div>' +
+        '<div class="t-xs t-3 mt4">' + c.type + ' · <span class="num">' + c.code + '</span> · 返佣 ' + ZC.pct(c.rate, 1) + ' · ' + c.settle + '</div>' +
+      '</div>' +
+      '<div class="right-txt"><div class="t-xs t-3">综合评分</div>' +
+      '<div class="num b7" style="font-size:18px;color:' + (c.score >= 90 ? 'var(--ok)' : c.score >= 80 ? 'var(--warn)' : 'var(--danger)') + '">' + c.score + '</div></div>' +
+    '</div>' +
+    '<div style="padding:11px 14px">' +
+      '<div class="row wrap gap4 mb12">' +
+        '<span class="cap ' + (c.multiStop ? 'y' : 'n') + '">' + (c.multiStop ? '✓' : '✕') + ' 多点装卸</span>' +
+        '<span class="cap ' + (c.weigh ? 'y' : 'n') + '">' + (c.weigh ? '✓' : '✕') + ' 磅单回传</span>' +
+        '<span class="cap k">' + c.track + '</span>' +
+        '<span class="cap k">' + c.pod + '</span>' +
+        '<span class="cap">竞价模式</span>' +
+      '</div>' +
+      '<div class="grid g4" style="gap:9px">' +
+        '<div><div class="t-xs t-3">累计单量</div><div class="num b6">' + c.orders + '</div></div>' +
+        '<div><div class="t-xs t-3">成单率</div><div class="num b6">' + ZC.pct(c.win, 0) + '</div></div>' +
+        '<div><div class="t-xs t-3">首报价</div><div class="num b6">' + c.avgFirstBid + 'min</div></div>' +
+        '<div><div class="t-xs t-3">准时率</div><div class="num b6 ' + (c.ontime >= .96 ? 't-ok' : 't-warn') + '">' + ZC.pct(c.ontime) + '</div></div>' +
+      '</div>' +
+      '<div class="row mt12 t-xs"><span class="t-3">今日配额</span><span class="spacer"></span><b class="num">' + c.quota + '</b></div>' +
+      '<div class="pbar mt4"><i class="brand" style="width:' + (parseInt(c.quota) / parseInt(c.quota.split('/')[1]) * 100).toFixed(0) + '%"></i></div>' +
+      '<div class="row mt12 gap6">' +
+        '<a class="btn btn-xs btn-line" href="channel-monitor.html">接口监控</a>' +
+        '<button class="btn btn-xs">能力配置</button>' +
+        '<button class="btn btn-xs">状态映射</button>' +
+        '<span class="spacer"></span>' +
+        '<span class="switch sm ' + (c.status !== 'DISABLED' ? 'on' : '') + '"></span>' +
+      '</div>' +
+    '</div></div>';
+}).join('');
+
+/* 能力矩阵 */
+var MX = [
+  { k: '运单推送 push_order', v: ['✓', '✓', '✓', '✓', '✓', '✓'] },
+  { k: '竞价模式', v: ['竞价+直发', '竞价', '竞价', '抢单', '竞价', '直派'] },
+  { k: '报价回传方式', v: ['Webhook', 'Webhook', 'Webhook', '轮询', '轮询', '内部'] },
+  { k: '多点装卸 multi_stop', v: ['✓', '✓', '✓', '✗', '✓', '✓'], key: true },
+  { k: '轨迹能力', v: ['实时 5min', '实时 10min', '实时 15min', '节点打卡', '实时 30min', '实时 5min'] },
+  { k: '磅单回传 weight_note', v: ['✓', '✓', '✗', '✗', '✓', '✓'], key: true },
+  { k: '回单能力', v: ['影像+电签', '影像', '影像', '影像', '线下寄送', '影像+电签'] },
+  { k: '装货前取消', v: ['✓', '✓', '✓', '✓', '✗', '✓'] },
+  { k: '17.5m 平板', v: ['✓', '✓', '✓', '✓', '✓', '✓'] },
+  { k: '低平板 / 随车吊', v: ['✓', '✓', '✗', '✗', '✓', '✓'] },
+  { k: '结算方式', v: ['月结 30', '票结', '月结 45', '票结', '月结 30', '票结'] },
+  { k: '发票类型', v: ['9% 专票', '9% 专票', '9% 专票', '9% 专票', '9% 专票', '—'] },
+  { k: '对账文件接口', v: ['✓', '✓', '✓', '✗', '✗', '内部'] }
+];
+document.getElementById('mx').innerHTML = MX.map(function (r) {
+  return '<tr' + (r.key ? ' style="background:var(--brand-1)"' : '') + '>' +
+    '<td><b>' + r.k + '</b>' + (r.key ? ' <span class="tag tag-brand" style="height:16px;font-size:9.5px">关键</span>' : '') + '</td>' +
+    r.v.map(function (x) {
+      return '<td>' + (x === '✓' ? '<span class="yes">✓</span>' : x === '✗' ? '<span class="no">✕</span>' : x) + '</td>';
+    }).join('') + '</tr>';
+}).join('');
+
+ZC.draw(function () {
+  ZC.hbar('#wt', {
+    thin: true, items: [
+      { name: '履约评分', value: 30, text: '30%', color: '#1b5af5' },
+      { name: '价格竞争力', value: 25, text: '25%', color: '#ff6b2c' },
+      { name: '成单率', value: 20, text: '20%', color: '#0fa968' },
+      { name: '首报价速度', value: 15, text: '15%', color: '#7c5cfc' },
+      { name: '轨迹质量', value: 10, text: '10%', color: '#0ea5e9' }
+    ]
+  });
+  ZC.hbar('#score', {
+    rank: true, thin: true, items: M.channelStats.slice().sort(function (a, b) { return b.score - a.score; }).map(function (c) {
+      return { name: c.name, value: c.score, text: c.score.toFixed(1), color: M.ch(c.code).color };
+    })
+  });
+});
+</script>
+</body>
+</html>

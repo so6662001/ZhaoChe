@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>货主工作台</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .hero { border-radius: var(--r); padding: 18px 20px; position: relative; overflow: hidden;
+    background: radial-gradient(700px 300px at 92% -20%, rgba(255,107,44,.4), transparent 62%), linear-gradient(120deg, #12224a, #1b3c7e 52%, #1b5af5 130%); color: #fff; }
+  .hero::after { content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 34px 34px; }
+  .hero > * { position: relative; z-index: 2; }
+  .hero-num { font-size: 30px; font-weight: 800; font-family: var(--mono); letter-spacing: -1px; }
+  .qa { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .qa-i { background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.17); border-radius: 8px;
+    padding: 9px 11px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: #fff; }
+  .qa-i:hover { background: rgba(255,255,255,.2); }
+  .todo-i { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-bottom: 1px dashed var(--line-2); }
+  .todo-i:last-child { border-bottom: none; }
+  .todo-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+  .pool-card { border: 1px solid var(--hot); border-radius: var(--r); overflow: hidden; }
+  .pool-hd { background: linear-gradient(100deg, #fff3ec, #ffe7d9); padding: 11px 13px; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <!-- Hero + 快捷入口 -->
+  <div class="grid" style="grid-template-columns:1fr 306px;margin-bottom:12px">
+    <div class="hero">
+      <div class="row">
+        <span class="tag" style="background:rgba(255,255,255,.18);color:#fff">
+          <svg class="ic ic-14"><use href="#i-fire"/></svg>拼车降本
+        </span>
+        <span class="t-sm" style="color:#b9cdf5">本月累计（08-01 ~ 08-16）</span>
+      </div>
+      <div class="row mt12" style="gap:34px;align-items:flex-end">
+        <div>
+          <div class="t-sm" style="color:#b9cdf5">拼车已节省运费</div>
+          <div class="hero-num" style="color:#ffc9ad">¥ 38,640</div>
+        </div>
+        <div>
+          <div class="t-sm" style="color:#b9cdf5">单吨运费下降</div>
+          <div class="hero-num">27.1<span style="font-size:16px">%</span></div>
+        </div>
+        <div>
+          <div class="t-sm" style="color:#b9cdf5">拼车成组 / 入池</div>
+          <div class="hero-num">18<span style="font-size:16px;color:#8fa9dc"> / 26</span></div>
+        </div>
+        <div style="flex:1;min-width:120px">
+          <div class="t-sm mb4" style="color:#b9cdf5">平均满载率 90.2%（目标 88%）</div>
+          <div class="pbar lg" style="background:rgba(255,255,255,.2)"><i class="hot" style="width:90.2%"></i></div>
+        </div>
+        <a class="btn btn-hot" href="carpool-center.html">
+          <svg class="ic ic-14"><use href="#i-users"/></svg>进入拼车中心
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd" style="min-height:42px;padding:10px 14px">
+        <i class="card-title-bar"></i><h3>快捷操作</h3>
+      </div>
+      <div class="card-bd" style="padding:12px">
+        <div class="qa" style="grid-template-columns:1fr 1fr">
+          <a class="qa-i" href="demand-create.html" style="background:var(--brand);border-color:var(--brand)">
+            <svg class="ic ic-14"><use href="#i-addBox"/></svg>发布运输需求</a>
+          <a class="qa-i" href="purchase-orders.html" style="background:var(--hot);border-color:var(--hot)">
+            <svg class="ic ic-14"><use href="#i-box"/></svg>待发运订单 12</a>
+          <a class="qa-i" href="bidding-hall.html" style="background:#fff;border-color:var(--line);color:var(--text)">
+            <svg class="ic ic-14"><use href="#i-gavel"/></svg>竞价大厅 8</a>
+          <a class="qa-i" href="waybill-board.html" style="background:#fff;border-color:var(--line);color:var(--text)">
+            <svg class="ic ic-14"><use href="#i-board"/></svg>运单看板 14</a>
+        </div>
+        <div class="divider" style="margin:11px 0"></div>
+        <div class="row t-xs t-3" style="gap:6px"><svg class="ic ic-14 t-ok"><use href="#i-sync"/></svg>
+          交易平台订单同步正常，最近同步 <b class="t-2">2 分钟前</b></div>
+        <div class="row t-xs t-3 mt4" style="gap:6px"><svg class="ic ic-14 t-brand"><use href="#i-plug"/></svg>
+          6 家运力渠道在线，兜底车队 <b class="t-2">可用</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="grid g6 mb12" id="kpis"></div>
+
+  <div class="grid" style="grid-template-columns:1fr 330px">
+    <div class="col gap12">
+      <!-- 待我处理 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar"></i><h3>待我处理</h3>
+          <span class="tag tag-danger">6 项需在今日内处理</span>
+          <div class="right"><span class="link t-sm">全部标记已读</span></div>
+        </div>
+        <div class="card-bd" style="padding:6px 16px 12px" id="todos"></div>
+      </div>
+
+      <!-- 单吨运费对比 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar hot"></i><h3>单吨运费走势：整车直发 vs 拼车合并</h3>
+          <span class="t-3 t-xs">元 / 吨 · 近 11 天</span>
+          <div class="right">
+            <div class="seg"><span class="seg-i on">近 11 天</span><span class="seg-i">近 30 天</span><span class="seg-i">本季</span></div>
+          </div>
+        </div>
+        <div class="card-bd">
+          <div class="row gap16 mb8">
+            <div class="kv-box" style="flex:1;padding:9px 12px">
+              <div class="t-xs t-3">整车直发均价</div>
+              <div class="row" style="gap:5px"><span class="num b7 t-lg">85.4</span><span class="t-xs t-3">元/吨</span>
+                <span class="trend down"><svg class="ic ic-14"><use href="#i-trendDown"/></svg>7.6%</span></div>
+            </div>
+            <div class="kv-box" style="flex:1;padding:9px 12px;background:var(--hot-1);border-color:#ffd4bd">
+              <div class="t-xs" style="color:#c04a17">拼车合并均价</div>
+              <div class="row" style="gap:5px"><span class="num b7 t-lg t-hot">68.6</span><span class="t-xs t-3">元/吨</span>
+                <span class="trend down"><svg class="ic ic-14"><use href="#i-trendDown"/></svg>12.3%</span></div>
+            </div>
+            <div class="kv-box" style="flex:1;padding:9px 12px;background:var(--ok-1);border-color:#b8e8d0">
+              <div class="t-xs" style="color:#087a4a">差额（拼车省）</div>
+              <div class="row" style="gap:5px"><span class="num b7 t-lg t-ok">16.8</span><span class="t-xs t-3">元/吨 · 19.7%</span></div>
+            </div>
+            <div class="kv-box" style="flex:1;padding:9px 12px">
+              <div class="t-xs t-3">平均满载率</div>
+              <div class="row" style="gap:5px"><span class="num b7 t-lg">90.2</span><span class="t-xs t-3">%</span>
+                <span class="trend up"><svg class="ic ic-14"><use href="#i-trendUp"/></svg>11.3pt</span></div>
+            </div>
+          </div>
+          <div id="c-freight"></div>
+        </div>
+      </div>
+
+      <!-- 在途概览 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar ok"></i><h3>在途运单概览</h3>
+          <span class="t-3 t-xs">共 14 单在途 · 2 单预警</span>
+          <div class="right"><a class="btn btn-sm" href="waybill-board.html">运单看板<svg class="ic ic-14"><use href="#i-chevronRight"/></svg></a></div>
+        </div>
+        <div class="card-bd" style="padding:12px">
+          <div class="grid" style="grid-template-columns:1fr 292px;gap:12px">
+            <div id="map1"></div>
+            <div class="col gap8" id="wblist" style="max-height:270px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col gap12">
+      <!-- 拼车推荐 -->
+      <div class="pool-card" style="background:#fff">
+        <div class="pool-hd row">
+          <svg class="ic ic-18 t-hot"><use href="#i-magic"/></svg>
+          <div class="f1"><div class="b7" style="font-size:13.5px;color:#c04a17">拼车撮合推荐</div>
+            <div class="t-xs" style="color:#d9713d">系统为你的 3 票货找到可拼方案</div></div>
+        </div>
+        <div style="padding:12px 13px" id="poolRec"></div>
+      </div>
+
+      <!-- 实时事件 -->
+      <div class="card f1" style="display:flex;flex-direction:column;min-height:0">
+        <div class="card-hd" style="min-height:44px">
+          <i class="card-title-bar purple"></i><h3>实时事件流</h3>
+          <span class="stat t-ok pulse t-xs">实时</span>
+          <div class="right"><span class="link t-xs">全部</span></div>
+        </div>
+        <div class="card-bd" style="padding:4px 14px 12px;overflow-y:auto;max-height:392px">
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({
+  active: 'dashboard', title: '货主工作台',
+  desc: '宏远钢构 · 采购员视角 · 数据截至 08-16 15:42',
+  actions: '<a class="btn btn-sm" href="analytics.html"><svg class="ic ic-14"><use href="#i-chart"/></svg>经营分析</a>'
+});
+var M = MOCK;
+
+/* KPI */
+var KPI = [
+  { l: '待发运采购订单', v: 12, u: '单', s: '合计 156.5 吨', ic: 'box', c: '', spark: [8, 9, 11, 10, 12, 11, 12] },
+  { l: '竞价中需求', v: 8, u: '单', s: '收到报价 27 条', ic: 'gavel', c: 'warn', spark: [5, 6, 4, 7, 6, 8, 8] },
+  { l: '拼车池待成组', v: 3, u: '票', s: '预计可省 ¥410+', ic: 'users', c: 'hot', spark: [1, 2, 2, 3, 2, 3, 3] },
+  { l: '在途运单', v: 14, u: '单', s: '2 单 ETA 有风险', ic: 'truck', c: 'info', spark: [11, 12, 14, 13, 15, 14, 14] },
+  { l: '待处理异常', v: 5, u: '件', s: '1 件 SLA 即将超时', ic: 'alert', c: 'danger', spark: [2, 4, 3, 5, 4, 6, 5] },
+  { l: '本月运费支出', v: '18.6', u: '万元', s: '同比 -12.4%', ic: 'wallet', c: 'ok', spark: [12, 13, 14, 15, 16, 17, 18.6] }
+];
+document.getElementById('kpis').innerHTML = KPI.map(function (k, i) {
+  return '<div class="kpi"><div class="kpi-label">' + k.l + '</div>' +
+    '<div class="kpi-val">' + k.v + '<span class="kpi-unit">' + k.u + '</span></div>' +
+    '<div class="kpi-sub">' + k.s + '</div>' +
+    '<div class="kpi-ico ' + k.c + '">' + ZC.icon(k.ic, 'ic-18') + '</div>' +
+    '<div class="kpi-spark" id="sp' + i + '"></div></div>';
+}).join('');
+KPI.forEach(function (k, i) {
+  var c = { '': '#1b5af5', warn: '#f59e0b', hot: '#ff6b2c', info: '#0ea5e9', danger: '#e5484d', ok: '#0fa968' }[k.c];
+  ZC.draw(function () { ZC.spark('#sp' + i, k.spark, c, 26); });
+});
+
+/* 待我处理 */
+var TODO = [
+  { ic: 'gavel', c: 'warn', t: '<b>TD24081500267</b> 上海→杭州 H型钢 15.2t 已收到 <b class="t-hot">7 条报价</b>，最低 ¥2,480', d: '竞价将于 26 分钟后截止，建议尽快定标', act: '去定标', href: 'bidding-hall.html', tag: '<span class="tag tag-warn">竞价中</span>' },
+  { ic: 'users', c: 'hot', t: '拼车组 <b>CP240815003</b> 满载率 76.6%，撮合引擎建议加入苏合建材 9.8t 可达 <b class="t-ok">93.3%</b>', d: '截单倒计时 <span class="countdown" data-end="' + (Date.now() + 9 * 3600e3) + '" data-cls="hot"></span>，成组后不可退出', act: '查看方案', href: 'carpool-match.html', tag: '<span class="tag tag-hot">组队中</span>' },
+  { ic: 'alert', c: 'danger', t: '<b>WB24081100022</b> 无锡→合肥 在途停滞 <b class="t-danger">4.2 小时</b>，司机电话未接通', d: '工单 EX240816031 · SLA 剩余 00:38', act: '处理异常', href: 'exception-center.html', tag: '<span class="tag tag-danger">高优</span>' },
+  { ic: 'scale', c: 'purple', t: '<b>WB24081200041</b> 收货磅单亏吨 <b class="t-danger">0.45%</b> 超阈值 0.3%，需确认是否发起理赔', d: '发货 31.20t / 收货 31.06t · 差 0.14t', act: '核对磅单', href: 'document-center.html', tag: '<span class="tag tag-purple">待确认</span>' },
+  { ic: 'closeCircle', c: 'danger', t: '<b>TD24081400205</b> 无锡市内 7.2t 高线 <b class="t-danger">流标</b>（无报价），已自动加价 5% 重发', d: '第 2 轮分发中 · 参考价 ¥420 → ¥441', act: '查看需求', href: 'demand-list.html', tag: '<span class="tag tag-danger">流标</span>' },
+  { ic: 'wallet', c: 'ok', t: '运帮网络货运 <b>ST2408-CH_YMM</b> 对账单存在 <b class="t-danger">3 项差异</b>，合计 ¥-1,180', d: '账期 2024-08 上半月 · 需财务确认', act: '去对账', href: 'settlement.html', tag: '<span class="tag tag-info">待核</span>' }
+];
+document.getElementById('todos').innerHTML = TODO.map(function (x) {
+  return '<div class="todo-i"><div class="todo-ic" style="background:var(--' + (x.c || 'brand') + '-1);color:var(--' + (x.c || 'brand') + ')">' +
+    ZC.icon(x.ic, 'ic-14') + '</div>' +
+    '<div class="f1"><div style="font-size:12.5px;line-height:1.55">' + x.t + '</div>' +
+    '<div class="t-xs t-3 mt4 row" style="gap:6px">' + x.d + '</div></div>' +
+    x.tag + '<a class="btn btn-sm btn-line" href="' + x.href + '">' + x.act + '</a></div>';
+}).join('');
+ZC.countdown('.countdown');
+
+/* 运费图 */
+ZC.draw(function () {
+  ZC.line('#c-freight', {
+    height: 214, labels: M.chart.days,
+    series: [
+      { name: '整车直发（元/吨）', data: M.chart.freightPerTon, color: '#1b5af5' },
+      { name: '拼车合并（元/吨）', data: M.chart.poolFreightPerTon, color: '#ff6b2c' }
+    ]
+  });
+});
+
+/* 在途地图 */
+ZC.draw(function () {
+  ZC.map('#map1', {
+    height: 270,
+    nodes: [
+      { x: 30, y: 30, type: 'wh', name: '无锡东方钢材城', sub: '在途 5 单' },
+      { x: 64, y: 34, type: 'wh', name: '上海宝山钢领', sub: '在途 4 单' },
+      { x: 30, y: 66, type: 'dest', name: '杭州余杭' },
+      { x: 58, y: 18, type: 'dest', name: '南通通州' },
+      { x: 8, y: 54, type: 'dest', name: '合肥肥东' }
+    ],
+    lines: [
+      { pts: [[64, 34], [56, 44], [48, 52]], color: '#1b5af5', w: 2.6 },
+      { pts: [[48, 52], [40, 58], [30, 66]], color: '#9db6e8', w: 2.2, dash: true },
+      { pts: [[30, 30], [40, 26], [50, 22], [58, 18]], color: '#9db6e8', w: 2.2, dash: true },
+      { pts: [[30, 30], [24, 36], [18, 42]], color: '#e5484d', w: 2.6 },
+      { pts: [[18, 42], [12, 48], [8, 54]], color: '#f4a9ab', w: 2, dash: true }
+    ],
+    truck: { x: 48, y: 52, plate: '沪D·9K2**4', pct: '69%' },
+    legend: [['提货仓库', '#1b5af5'], ['卸货地', '#0fa968'], ['已行驶', '#1b5af5'], ['计划路径', '#9db6e8'], ['异常运单', '#e5484d']]
+  });
+});
+
+/* 在途运单卡片 */
+document.getElementById('wblist').innerHTML = M.waybills.slice(0, 5).map(function (w) {
+  var ch = M.ch(w.ch);
+  var pct = w.dist ? Math.round(w.done / w.dist * 100) : 0;
+  var cls = w.status === 'EXCEPTION' ? 'danger' : w.etaRisk ? 'warn' : 'ok';
+  return '<a class="bcard ' + cls + '" style="margin:0;display:block" href="waybill-detail.html">' +
+    '<div class="row"><span class="no">' + w.no + '</span>' +
+    (w.pooled ? '<span class="tag tag-hot" style="height:18px;font-size:10px">拼</span>' : '') +
+    '<span class="spacer"></span>' + ZC.st(w.status) + '</div>' +
+    '<div class="row mt4 t-xs t-2" style="gap:5px"><b>' + w.fromCity + '</b>' + ZC.icon('arrowRight', 'ic-14') + '<b>' + w.toCity + '</b>' +
+    '<span class="t-3">· ' + w.catName.split('（')[0] + ' ' + w.weight + 't</span></div>' +
+    '<div class="row mt4" style="gap:6px"><span class="pbar f1"><i class="' + (cls === 'danger' ? 'danger' : cls === 'warn' ? 'warn' : 'brand') + '" style="width:' + pct + '%"></i></span>' +
+    '<span class="num t-xs t-3">' + pct + '%</span></div>' +
+    '<div class="row mt4 t-xs t-3" style="gap:5px"><span style="color:' + ch.color + '">●</span>' + ch.short + ' · ' + w.plate +
+    '<span class="spacer"></span>' + (w.etaRisk ? '<span class="t-danger b6">' + w.eta + '</span>' : 'ETA ' + w.eta) + '</div></a>';
+}).join('');
+
+/* 拼车推荐 */
+var g = M.grp('CP240815003');
+document.getElementById('poolRec').innerHTML =
+  '<div class="row"><span class="no b6">' + g.no + '</span>' + ZC.st(g.status) +
+  '<span class="spacer"></span><span class="countdown t-xs" data-end="' + (Date.now() + 9 * 3600e3) + '" data-cls="hot"></span></div>' +
+  '<div class="t-xs t-3 mt4">' + g.whName + ' → ' + g.toCities.join(' / ') + ' · ' + g.stops + ' 个卸点</div>' +
+  '<div class="mt12"><div class="row t-xs mb4"><span class="t-3">当前满载率</span><span class="spacer"></span>' +
+  '<span class="num b7 t-hot">' + ZC.pct(g.fillRate) + '</span><span class="t-3">/ 目标 85%</span></div>' +
+  '<div class="pbar lg"><i class="hot" style="width:' + (g.fillRate * 100) + '%"></i></div></div>' +
+  '<div id="bed1" class="mt12"></div>' +
+  '<div class="row t-xs t-3 mt4"><span>已装 ' + g.totalW + 't</span><span class="spacer"></span><span>核载 ' + g.cap + 't</span></div>' +
+  '<div class="alert alert-hot mt12" style="padding:8px 10px;font-size:11.5px">' + ZC.icon('lightning', 'ic-14') +
+  '<div>加入 <b>苏合建材 9.8t</b>（苏州吴江）可达 <b>93.3%</b> 满载，你的 3 票再省 <b>¥132</b></div></div>' +
+  '<div class="row gap6 mt12"><a class="btn btn-hot btn-block" href="carpool-match.html">查看撮合方案</a>' +
+  '<a class="btn btn-block" href="carpool-detail.html">拼车组详情</a></div>';
+ZC.truckBed('#bed1', { capacity: g.cap, segs: g.members.map(function (m) { return { name: m.biz + ' ' + M.cat(m.cat).name, weight: m.weight, label: m.weight + 't' }; }) });
+ZC.countdown('.countdown');
+
+/* 事件流 */
+document.getElementById('feed').innerHTML = M.events.map(function (e) {
+  return '<div class="feed-i"><div class="feed-ic" style="background:var(--' + e.c + '-1);color:var(--' + e.c + ')">' +
+    ZC.icon(e.ic, 'ic-14') + '</div><div class="f1"><div style="line-height:1.55">' + e.txt + '</div>' +
+    '<div class="t-xs t-4 mt4">' + e.t + '</div></div></div>';
+}).join('');
+</script>
+</body>
+</html>
