@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拼车中心</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .gcard { border: 1px solid var(--line); border-radius: var(--r); background: #fff; overflow: hidden; box-shadow: var(--sh-1); }
+  .gcard.forming { border-color: var(--hot); box-shadow: 0 0 0 3px rgba(255,107,44,.08); }
+  .gcard-hd { padding: 12px 15px; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(100deg, #fff6f0, #fffdfb); border-bottom: 1px solid var(--line-2); }
+  .gcard.locked .gcard-hd { background: linear-gradient(100deg, #f5f2ff, #fdfcff); }
+  .gcard.done .gcard-hd { background: linear-gradient(100deg, #f2faf6, #fcfefd); }
+  .bucket { border: 1px solid var(--line); border-radius: 8px; padding: 10px 11px; margin-bottom: 9px; }
+  .bucket:hover { border-color: var(--brand-2); }
+  .pool-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 11.5px; border-bottom: 1px dashed var(--line-2); }
+  .pool-row:last-child { border-bottom: none; }
+  .stop-seq { width: 18px; height: 18px; border-radius: 50%; background: var(--brand-1); color: var(--brand);
+    font-size: 10.5px; font-weight: 700; display: grid; place-items: center; flex: none; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <!-- 拼车效益 -->
+  <div class="grid g5 mb12">
+    <div class="kpi"><div class="kpi-label">我的入池票据</div><div class="kpi-val">4<span class="kpi-unit">票</span></div>
+      <div class="kpi-sub">合计 32.8 吨</div><div class="kpi-ico hot"><svg class="ic ic-18"><use href="#i-users"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">组队中 / 已锁定</div><div class="kpi-val">1<span class="kpi-unit">/ 1 组</span></div>
+      <div class="kpi-sub">1 组即将截单</div><div class="kpi-ico purple"><svg class="ic ic-18"><use href="#i-layers"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">平均满载率</div><div class="kpi-val">90.2<span class="kpi-unit">%</span></div>
+      <div class="kpi-sub"><span class="trend up"><svg class="ic ic-14"><use href="#i-trendUp"/></svg>11.3pt</span> 目标 88%</div>
+      <div class="kpi-ico ok"><svg class="ic ic-18"><use href="#i-target"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">本月拼车已省</div><div class="kpi-val">3.86<span class="kpi-unit">万元</span></div>
+      <div class="kpi-sub">单吨降 27.1%</div><div class="kpi-ico"><svg class="ic ic-18"><use href="#i-coin"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">解散率 / 平均等待</div><div class="kpi-val">8.4<span class="kpi-unit">% · 6.2h</span></div>
+      <div class="kpi-sub">解散率健康（阈值 15%）</div><div class="kpi-ico info"><svg class="ic ic-18"><use href="#i-time"/></svg></div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 344px;align-items:start">
+    <div class="col gap12">
+      <!-- 我的拼车组 -->
+      <div class="row">
+        <h3 style="font-size:14px">我的拼车组</h3>
+        <span class="tag tag-hot">1 组组队中，撮合引擎持续为你寻找同向货源</span>
+        <span class="spacer"></span>
+        <div class="seg"><span class="seg-i on">进行中</span><span class="seg-i">历史</span></div>
+      </div>
+      <div class="col gap12" id="groups"></div>
+
+      <!-- 我的入池票据 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar hot"></i><h3>我的入池票据</h3>
+          <span class="t-3 t-xs">在拼车池中等待撮合的运输需求</span>
+          <div class="right">
+            <a class="btn btn-sm btn-line" href="demand-create.html"><svg class="ic ic-14"><use href="#i-plus"/></svg>新增入池</a>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb">
+            <thead><tr><th>需求号</th><th>品类 · 吨位</th><th>线路</th><th>时间窗</th>
+              <th class="c">撮合适配度</th><th>所属拼车组</th><th class="r">整车价 / 预计分摊</th><th>状态</th><th style="width:120px">操作</th></tr></thead>
+            <tbody id="mine"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：拼车池全景 -->
+    <div class="col gap12">
+      <div class="card">
+        <div class="card-hd" style="min-height:44px">
+          <i class="card-title-bar purple"></i><h3>拼车池全景（分桶）</h3>
+          <span class="tag tag-purple">8 票在池</span>
+        </div>
+        <div class="card-bd" style="padding:12px">
+          <div class="t-xs t-3 mb8">分桶键 = 提货仓集群(30km) × 目的城市集群(50km) × 时间窗切片</div>
+          <div id="buckets"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>拼车成组进度</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div id="gauge1"></div>
+          <div class="divider"></div>
+          <div class="dl" style="gap:7px 12px;font-size:12px">
+            <dt>成组阈值</dt><dd>满载率 ≥ <b>85%</b> 立即成组</dd>
+            <dt>截单底线</dt><dd>满载率 ≥ <b>60%</b> 且成员 ≥ 2</dd>
+            <dt>当前满载率</dt><dd class="t-hot b7">76.6%（还差 2.9t 达标）</dd>
+            <dt>截单时间</dt><dd class="num">08-16 02:00</dd>
+            <dt>剩余倒计时</dt><dd><span class="countdown" data-end="0" data-cls="hot" id="cd2"></span></dd>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>分摊规则（透明公示）</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div id="donut1"></div>
+          <div class="note mt12" style="font-size:11.2px;line-height:1.85">
+            <b>Fee_i</b> = 基础池 80% × (吨位占比) + 绕行池 12% × (专属绕行里程占比) + 装卸池 8% × (占用点数占比)<br>
+            <b>保护条款</b>：Fee_i ≤ 整车独运参考价 × 95%，否则方案作废<br>
+            <b>实际结算</b>：以过磅吨位重算，差异 &gt; 3% 时重新分摊<br>
+            <b>退出规则</b>：锁定前自由退出；锁定后退出承担基础运费 30%
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-brand">
+        <svg class="ic ic-14"><use href="#i-shield"/></svg>
+        <div><b>隐私保护</b>：拼车组内仅展示企业简称、品类与吨位，<b>不展示联系人与采购单价</b>；
+          司机仅看到多点装卸任务，不感知各票货主关系。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({ active: 'carpool-center', title: '拼车中心', desc: '跨货主同向合并 · 满载率提升 · 单吨运费下降 —— 平台核心差异化能力' });
+var M = MOCK;
+
+/* 拼车组卡片 */
+document.getElementById('groups').innerHTML = M.groups.map(function (g, gi) {
+  var cls = g.status === 'FORMING' ? 'forming' : g.status === 'LOCKED' ? 'locked' : 'done';
+  var members = g.members.map(function (m) {
+    return '<tr>' +
+      '<td><span class="stop-seq">' + m.seq + '</span></td>' +
+      '<td><b>' + m.biz + '</b>' + (m.mine ? ' <span class="tag tag-brand" style="height:17px;font-size:10px">我的</span>' : '') +
+        '<div class="cell-2 no">' + m.no + '</div></td>' +
+      '<td><div class="row" style="gap:5px"><i style="width:6px;height:6px;border-radius:2px;background:' + M.cat(m.cat).color + '"></i>' + M.cat(m.cat).name + '</div></td>' +
+      '<td class="r num b6">' + m.weight + ' t</td>' +
+      '<td class="ell" style="max-width:150px">' + m.to + '</td>' +
+      '<td class="r num t-3">' + m.detour + ' km</td>' +
+      '<td class="r num t-3">¥' + ZC.money(m.solo) + '</td>' +
+      '<td class="r num b7">¥' + ZC.money(m.share) + '</td>' +
+      '<td class="r"><span class="tag tag-ok">-¥' + ZC.money(m.save) + '</span></td></tr>';
+  }).join('');
+
+  return '<div class="gcard ' + cls + '">' +
+    '<div class="gcard-hd">' +
+      '<svg class="ic ic-20" style="color:' + (cls === 'forming' ? 'var(--hot)' : cls === 'locked' ? 'var(--purple)' : 'var(--ok)') + '"><use href="#i-users"/></svg>' +
+      '<div><div class="row gap6"><span class="no b7" style="font-size:13.5px">' + g.no + '</span>' + ZC.st(g.status) +
+        '<span class="tag tag-outline">' + M.veh(g.vehicle).name + ' · 核载 ' + g.cap + 't</span>' +
+        '<span class="tag tag-outline">' + g.stops + ' 个卸点</span>' +
+        '<span class="tag tag-outline">撮合分 ' + g.score + '</span></div>' +
+        '<div class="t-xs t-3 mt4">' + g.whName + ' → ' + g.toCities.join(' / ') +
+        ' · 合并里程 ' + g.dist + 'km（基准 ' + g.base + 'km，绕行 ' + (g.dist / g.base).toFixed(2) + '倍）</div></div>' +
+      '<span class="spacer"></span>' +
+      (g.status === 'FORMING'
+        ? '<div class="right-txt"><div class="t-xs t-3">截单倒计时</div><span class="countdown" data-end="' + (Date.now() + 9 * 3600e3) + '" data-cls="hot"></span></div>'
+        : '<div class="right-txt"><div class="t-xs t-3">' + (g.status === 'LOCKED' ? '已锁定，不可退出' : '已完成结算') + '</div><div class="num t-sm">' + g.cutOff + '</div></div>') +
+    '</div>' +
+
+    '<div style="padding:13px 15px">' +
+      '<div class="row gap16">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div class="row t-xs mb4"><span class="t-3">满载率</span><span class="spacer"></span>' +
+            '<b class="num ' + (g.fillRate >= .85 ? 't-ok' : 't-hot') + '" style="font-size:14px">' + ZC.pct(g.fillRate) + '</b>' +
+            '<span class="t-3">· ' + g.totalW + ' / ' + g.cap + ' t</span></div>' +
+          '<div class="pbar lg"><i class="' + (g.fillRate >= .85 ? 'ok' : 'hot') + '" style="width:' + (g.fillRate * 100) + '%"></i></div>' +
+          '<div class="t-xs t-3 mt4">车厢装载示意（按吨位占比，卷板压底、捆材压顶）</div>' +
+          '<div id="bed' + gi + '" class="mt4"></div>' +
+        '</div>' +
+        '<div style="width:1px;background:var(--line);align-self:stretch"></div>' +
+        '<div class="right-txt" style="flex:none;width:196px">' +
+          '<div class="t-xs t-3">拼车总运费（预估中标价）</div>' +
+          '<div class="num b7" style="font-size:20px">¥' + ZC.money(g.freight) + '</div>' +
+          '<div class="t-xs t-3 mt4">整车分别发运需 ¥' + ZC.money(g.soloSum) + '</div>' +
+          '<div class="row" style="justify-content:flex-end;gap:5px;margin-top:3px">' +
+            '<span class="tag tag-ok tag-lg">全组省 ¥' + ZC.money(g.saving) + '（' + ZC.pct(g.saving / g.soloSum, 1) + '）</span></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="table-wrap mt12" style="border:1px solid var(--line-2);border-radius:8px">' +
+        '<table class="tb compact"><thead><tr><th style="width:34px">序</th><th>货主 / 需求号</th><th>品类</th>' +
+        '<th class="r">吨位</th><th>卸货点</th><th class="r">专属绕行</th><th class="r">整车参考价</th><th class="r">分摊运费</th><th class="r">节省</th></tr></thead>' +
+        '<tbody>' + members +
+        '<tr style="background:#fafbfd"><td></td><td class="b7">合计 ' + g.members.length + ' 票</td><td></td>' +
+        '<td class="r num b7">' + g.totalW + ' t</td><td colspan="2"></td>' +
+        '<td class="r num b6">¥' + ZC.money(g.soloSum) + '</td><td class="r num b7 t-brand">¥' + ZC.money(g.freight) + '</td>' +
+        '<td class="r"><b class="t-ok num">-¥' + ZC.money(g.saving) + '</b></td></tr></tbody></table></div>' +
+
+      (g.candidates.length
+        ? '<div class="alert alert-hot mt12"><svg class="ic ic-14"><use href="#i-magic"/></svg><div style="flex:1">' +
+          '<b>撮合引擎建议</b>：加入以下候选可提升满载率并进一步降低你的分摊' +
+          g.candidates.map(function (c) {
+            return '<div class="row mt4" style="gap:8px;font-size:11.5px">' +
+              '<span class="b6">' + c.biz + '</span><span>' + M.cat(c.cat).name + ' ' + c.weight + 't</span>' +
+              '<span class="t-3">→ ' + c.to + '</span>' +
+              '<span class="tag tag-outline">适配 ' + c.fit + '</span>' +
+              '<span class="tag tag-ok">满载 +' + ZC.pct(c.addFill, 1) + '</span>' +
+              '<span class="tag tag-hot">你省 ¥' + Math.abs(c.delta) + '</span>' +
+              '<span class="spacer"></span><a class="btn btn-xs btn-hot" href="carpool-match.html">采纳</a></div>';
+          }).join('') + '</div></div>'
+        : '') +
+
+      '<div class="row mt12 gap6">' +
+        '<a class="btn btn-sm" href="carpool-detail.html"><svg class="ic ic-14"><use href="#i-eye"/></svg>拼车组详情</a>' +
+        '<a class="btn btn-sm" href="carpool-match.html"><svg class="ic ic-14"><use href="#i-magic"/></svg>撮合方案对比</a>' +
+        (g.status === 'FORMING'
+          ? '<button class="btn btn-sm btn-line">提前锁定成组</button><button class="btn btn-sm btn-danger">退出拼车</button>'
+          : g.status === 'LOCKED'
+            ? '<a class="btn btn-sm btn-line" href="bidding-hall.html">查看竞价</a><button class="btn btn-sm btn-danger">申请退出（罚 30%）</button>'
+            : '<a class="btn btn-sm btn-line" href="waybill-detail.html">运单轨迹</a><a class="btn btn-sm" href="settlement.html">分摊结算单</a>') +
+        '<span class="spacer"></span>' +
+        '<span class="t-xs t-3">最近撮合计算：15:42（每 60 秒增量撮合 + 新单实时触发）</span>' +
+      '</div>' +
+    '</div></div>';
+}).join('');
+
+M.groups.forEach(function (g, gi) {
+  ZC.truckBed('#bed' + gi, {
+    capacity: g.cap,
+    segs: g.members.map(function (m) { return { name: m.biz, weight: m.weight, label: m.biz.slice(0, 2) + ' ' + m.weight + 't' }; })
+  });
+});
+
+/* 我的入池票据 */
+document.getElementById('mine').innerHTML = M.poolItems.filter(function (p) { return p.mine; }).map(function (p) {
+  var c = M.cat(p.cat);
+  var d = M.demands.filter(function (x) { return x.no === p.no; })[0] || {};
+  return '<tr><td><span class="no">' + p.no + '</span><div class="cell-2">入池 08-15 ' + p.joined + '</div></td>' +
+    '<td><div class="row" style="gap:5px"><i style="width:6px;height:6px;border-radius:2px;background:' + c.color + '"></i>' + c.name + '</div>' +
+    '<div class="cell-2 num">' + p.weight + ' t</div></td>' +
+    '<td><div class="row t-sm" style="gap:4px"><b>' + p.from + '</b>' + ZC.icon('arrowRight', 'ic-14') + '<b>' + p.to + '</b></div>' +
+    '<div class="cell-2 ell" style="max-width:130px">' + p.dest + '</div></td>' +
+    '<td class="t-xs num">' + p.win + '</td>' +
+    '<td class="c"><b class="num ' + (p.fit >= 90 ? 't-ok' : p.fit >= 80 ? 't-warn' : 't-3') + '">' + p.fit + '</b>' +
+    '<div class="pbar" style="width:56px;margin:3px auto 0"><i class="' + (p.fit >= 90 ? 'ok' : 'warn') + '" style="width:' + p.fit + '%"></i></div></td>' +
+    '<td>' + (d.group ? '<span class="no">' + d.group + '</span><div class="cell-2">已入组</div>' : '<span class="t-4 t-xs">等待撮合</span>') + '</td>' +
+    '<td class="r"><span class="num t-3">¥' + ZC.money(p.ref) + '</span> → <b class="num t-hot">¥' + ZC.money(Math.round(p.ref * 0.85)) + '</b>' +
+    '<div class="cell-2 t-ok">预计省 ¥' + Math.round(p.ref * 0.15) + '</div></td>' +
+    '<td>' + ZC.st(d.group ? 'GROUPED' : 'POOLING') + '</td>' +
+    '<td><a class="btn btn-xs btn-line" href="carpool-match.html">撮合</a> <button class="btn btn-xs">退出</button></td></tr>';
+}).join('');
+
+/* 分桶 */
+var BUCKETS = [
+  { k: '无锡东方钢材城 × 苏州/常州集群 × 08-16 上午', n: 6, w: 57.0, fill: 0.933, best: true },
+  { k: '上海宝山/嘉定 × 宁波集群 × 08-17 全天', n: 2, w: 17.7, fill: 0.632, best: false }
+];
+document.getElementById('buckets').innerHTML = BUCKETS.map(function (b, bi) {
+  var items = M.poolItems.filter(function (p) { return bi === 0 ? p.wh === 'WH01' : p.wh !== 'WH01'; });
+  return '<div class="bucket">' +
+    '<div class="row"><svg class="ic ic-14 ' + (b.best ? 't-hot' : 't-3') + '"><use href="#i-layers"/></svg>' +
+    '<b style="font-size:11.8px;line-height:1.4">' + b.k + '</b></div>' +
+    '<div class="row t-xs t-3 mt4"><span>' + b.n + ' 票 / ' + b.w.toFixed(1) + 't</span><span class="spacer"></span>' +
+    '<span>可达满载 <b class="' + (b.fill >= .85 ? 't-ok' : 't-warn') + '">' + ZC.pct(b.fill, 1) + '</b></span></div>' +
+    '<div class="pbar mt4"><i class="' + (b.fill >= .85 ? 'ok' : 'warn') + '" style="width:' + (b.fill * 100) + '%"></i></div>' +
+    '<div class="mt8">' + items.map(function (p) {
+      return '<div class="pool-row">' +
+        '<i style="width:6px;height:6px;border-radius:2px;background:' + M.cat(p.cat).color + ';flex:none"></i>' +
+        '<span class="' + (p.mine ? 'b7 t-brand' : 'b5') + '" style="width:62px">' + (p.mine ? '我的' : p.biz.slice(0, 4)) + '</span>' +
+        '<span class="t-3" style="width:52px">' + M.cat(p.cat).name + '</span>' +
+        '<span class="num" style="width:38px;text-align:right">' + p.weight + 't</span>' +
+        '<span class="spacer"></span><span class="t-3 ell" style="max-width:64px">' + p.to + '</span>' +
+        '<span class="tag tag-outline" style="height:16px;font-size:9.5px">' + p.fit + '</span></div>';
+    }).join('') + '</div>' +
+    '<a class="btn btn-xs ' + (b.best ? 'btn-hot' : 'btn-line') + ' btn-block mt8" href="carpool-match.html">进入撮合工作台</a></div>';
+}).join('');
+
+document.getElementById('cd2').dataset.end = Date.now() + 9 * 3600e3;
+ZC.countdown('.countdown');
+
+ZC.draw(function () {
+  ZC.gauge('#gauge1', { value: 0.766, label: '当前满载率', size: 156 });
+  ZC.donut('#donut1', {
+    size: 128, thick: 18, center: '100%', centerSub: '总运费',
+    items: [
+      { name: '基础运费池（按吨位）', value: 80, color: '#1b5af5' },
+      { name: '绕行运费池（按里程）', value: 12, color: '#ff6b2c' },
+      { name: '多点装卸池（按点数）', value: 8, color: '#0fa968' }
+    ]
+  });
+});
+</script>
+</body>
+</html>

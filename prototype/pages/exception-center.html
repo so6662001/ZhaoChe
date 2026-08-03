@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>异常工单中心</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .tk-row { border-left: 3px solid var(--line); }
+  .tk-row.h { border-left-color: var(--danger); }
+  .tk-row.m { border-left-color: var(--warn); }
+  .tk-row.l { border-left-color: var(--info); }
+  .sla { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 4px;
+    font-family: var(--mono); font-weight: 700; font-size: 11.5px; }
+  .sla.ok { background: var(--ok-1); color: #0a8a54; }
+  .sla.warn { background: var(--warn-1); color: #b06f04; }
+  .sla.bad { background: var(--danger); color: #fff; }
+  .flow-node { display: flex; gap: 9px; padding: 9px 0; }
+  .flow-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .detail-panel { border: 1px solid var(--danger); border-radius: var(--r); background: linear-gradient(180deg, #fffafa, #fff); }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="grid g6 mb12">
+    <div class="kpi"><div class="kpi-label">待处理工单</div><div class="kpi-val">5<span class="kpi-unit">件</span></div>
+      <div class="kpi-sub t-danger">1 件 SLA 剩余 &lt; 1h</div><div class="kpi-ico danger"><svg class="ic ic-18"><use href="#i-alert"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">本月异常率</div><div class="kpi-val">3.2<span class="kpi-unit">%</span></div>
+      <div class="kpi-sub"><span class="trend down"><svg class="ic ic-14"><use href="#i-trendDown"/></svg>0.8pt</span> 目标 &lt;4%</div>
+      <div class="kpi-ico warn"><svg class="ic ic-18"><use href="#i-percent"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">SLA 达成率</div><div class="kpi-val">92.6<span class="kpi-unit">%</span></div>
+      <div class="kpi-sub">2 件超时（本月）</div><div class="kpi-ico ok"><svg class="ic ic-18"><use href="#i-time"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">平均处理时长</div><div class="kpi-val">2.4<span class="kpi-unit">小时</span></div>
+      <div class="kpi-sub">P0 类 0.6 小时</div><div class="kpi-ico info"><svg class="ic ic-18"><use href="#i-pulse"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">理赔金额（月）</div><div class="kpi-val">4,860<span class="kpi-unit">元</span></div>
+      <div class="kpi-sub">占运费 0.26%</div><div class="kpi-ico purple"><svg class="ic ic-18"><use href="#i-wallet"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">责任归属</div><div class="kpi-val">68<span class="kpi-unit">% 承运方</span></div>
+      <div class="kpi-sub">仓库 18% · 货主 14%</div><div class="kpi-ico"><svg class="ic ic-18"><use href="#i-shield"/></svg></div></div>
+  </div>
+
+  <div class="filter-bar mb12">
+    <div class="seg"><span class="seg-i on">待处理 (5)</span><span class="seg-i">处理中 (3)</span><span class="seg-i">待确认 (2)</span><span class="seg-i">已关闭 (86)</span></div>
+    <span class="vline" style="height:18px"></span>
+    <span class="t-xs t-3">类型</span>
+    <span class="chip on" data-toggle>全部</span><span class="chip" data-toggle>在途停滞</span>
+    <span class="chip" data-toggle>排队超时</span><span class="chip" data-toggle>亏吨</span>
+    <span class="chip" data-toggle>破损</span><span class="chip" data-toggle>偏航</span><span class="chip" data-toggle>拒收</span>
+    <span class="spacer"></span>
+    <span class="t-xs t-3">仅看我负责</span><span class="switch"></span>
+    <button class="btn btn-sm btn-primary"><svg class="ic ic-14"><use href="#i-plus"/></svg>新建工单</button>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 372px;align-items:start">
+    <div class="col gap12">
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar danger"></i><h3>异常工单列表</h3>
+          <span class="t-3 t-xs">按 SLA 剩余时间排序</span>
+        </div>
+        <div class="table-wrap">
+          <table class="tb">
+            <thead><tr><th>工单号</th><th>异常类型</th><th>级别</th><th>关联运单</th><th>渠道 / 车牌</th>
+              <th>描述</th><th>SLA 剩余</th><th>负责人</th><th>状态</th><th style="width:110px">操作</th></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 工单详情 -->
+      <div class="detail-panel">
+        <div style="padding:13px 15px;border-bottom:1px solid #f6dcdd">
+          <div class="row">
+            <svg class="ic ic-20 t-danger"><use href="#i-alert"/></svg>
+            <div><div class="row gap6"><span class="no b7" style="font-size:14.5px">EX240816031</span>
+              <span class="tag tag-danger tag-lg">P0 · 高</span>
+              <span class="tag tag-outline tag-lg">在途停滞</span>
+              <span class="tag tag-warn tag-lg">处理中</span></div>
+              <div class="t-xs t-3 mt4">创建 08-16 11:20 · 自动触发（停滞规则：连续 90 分钟无位移且非休息时段）</div></div>
+            <span class="spacer"></span>
+            <div class="right-txt"><div class="t-xs t-3">SLA 剩余</div>
+              <span class="sla bad">00:38:12</span></div>
+          </div>
+        </div>
+
+        <div style="padding:14px 15px">
+          <div class="grid" style="grid-template-columns:1fr 300px;gap:16px">
+            <div>
+              <div class="kv-box mb12">
+                <div class="b6 mb8">异常详情</div>
+                <div class="dl dl2" style="gap:8px 12px;font-size:12px">
+                  <dt>运单号</dt><dd class="no">WB24081100022</dd>
+                  <dt>渠道</dt><dd>货好拖平台（CH_HHT）</dd>
+                  <dt>线路</dt><dd>无锡东方钢材城 → 合肥肥东</dd>
+                  <dt>车牌 / 司机</dt><dd class="num">苏A·1Q8**3 / 周浩然</dd>
+                  <dt>货物</dt><dd>热轧卷板 28.4t（4 卷）</dd>
+                  <dt>运费</dt><dd class="num">¥2,650</dd>
+                  <dt>停滞位置</dt><dd>G42 沪蓉高速安徽段 K382</dd>
+                  <dt>停滞时长</dt><dd class="t-danger b6">4.2 小时</dd>
+                  <dt>ETA 影响</dt><dd class="t-danger">延误 3.5 小时（原 08-16 14:00）</dd>
+                  <dt>已行驶</dt><dd class="num">196 / 328 km（59.8%）</dd>
+                </div>
+              </div>
+              <div class="alert alert-danger mb12">
+                <svg class="ic ic-14"><use href="#i-info"/></svg>
+                <div><b>风险提示</b>：该渠道轨迹能力为「节点打卡」而非实时 GPS，位置更新间隔较长，
+                  停滞判定依赖 3 次连续打卡未位移。建议同时通过虚拟号联系司机并要求渠道客服介入。</div>
+              </div>
+              <div class="b6 mb8">处置流程</div>
+              <div class="flow-node">
+                <div class="flow-ic" style="background:var(--ok-1);color:var(--ok)"><svg class="ic ic-14"><use href="#i-checkCircle"/></svg></div>
+                <div class="f1"><div class="b6" style="font-size:12.3px">系统自动告警并创建工单</div>
+                  <div class="t-xs t-3">11:20 · 触发规则 STALL_90MIN · 已推送调度员企微</div></div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-ic" style="background:var(--ok-1);color:var(--ok)"><svg class="ic ic-14"><use href="#i-checkCircle"/></svg></div>
+                <div class="f1"><div class="b6" style="font-size:12.3px">虚拟号呼叫司机（3 次）</div>
+                  <div class="t-xs t-3">11:22 / 11:48 / 12:30 · 均未接通，通话记录已留痕</div></div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-ic" style="background:var(--warn-1);color:var(--warn)"><svg class="ic ic-14"><use href="#i-time"/></svg></div>
+                <div class="f1"><div class="b6" style="font-size:12.3px">向渠道发起协查工单</div>
+                  <div class="t-xs t-3">12:35 · 已推送 CH_HHT 协查接口，等待回复（承诺 2h 内）</div></div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-ic" style="background:var(--line-2);color:var(--text-3)"><svg class="ic ic-14"><use href="#i-user"/></svg></div>
+                <div class="f1"><div class="b6" style="font-size:12.3px">通知货主并给出预案</div>
+                  <div class="t-xs t-3">待执行 · 预案：① 等待复运 ② 就近换车转运 ③ 取消并重新竞价</div></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card" style="box-shadow:none">
+                <div class="card-hd" style="min-height:40px;padding:9px 12px"><h3 style="font-size:12.5px">停滞位置</h3></div>
+                <div class="card-bd" style="padding:8px"><div id="map"></div></div>
+              </div>
+              <div class="kv-box mt12">
+                <div class="b6 mb8" style="font-size:12.3px">责任与费用初判</div>
+                <div class="dl" style="gap:7px 10px;font-size:11.5px">
+                  <dt>责任方</dt><dd>待定（承运方嫌疑）</dd>
+                  <dt>延误赔付</dt><dd class="num">按合同 ¥200/超时 4h</dd>
+                  <dt>换车转运费</dt><dd class="num">预估 ¥1,400</dd>
+                  <dt>渠道扣分</dt><dd class="t-danger">履约评分 -3.0</dd>
+                </div>
+              </div>
+              <div class="col gap6 mt12">
+                <button class="btn btn-primary btn-block" onclick="ZC.toast('已通知货主并推送 3 个预案')">通知货主并推送预案</button>
+                <button class="btn btn-block">升级至渠道商务</button>
+                <button class="btn btn-block">发起就近换车转运</button>
+                <button class="btn btn-danger btn-block">取消运单并重新竞价</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col gap12" style="position:sticky;top:72px">
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>异常类型分布（本月）</h3></div>
+        <div class="card-bd" style="padding:12px 14px"><div id="donut"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar warn"></i><h3>SLA 定义</h3></div>
+        <div class="card-bd" style="padding:0">
+          <table class="tb compact" style="font-size:11.5px">
+            <thead><tr><th>异常类型</th><th>级别</th><th class="r">SLA</th></tr></thead>
+            <tbody>
+              <tr><td>事故 / 车辆故障</td><td><span class="tag tag-danger">P0</span></td><td class="r num">30 分钟</td></tr>
+              <tr><td>在途停滞 ≥ 90min</td><td><span class="tag tag-danger">P0</span></td><td class="r num">1 小时</td></tr>
+              <tr><td>货物拒收</td><td><span class="tag tag-danger">P0</span></td><td class="r num">1 小时</td></tr>
+              <tr><td>到仓排队超时</td><td><span class="tag tag-warn">P1</span></td><td class="r num">2 小时</td></tr>
+              <tr><td>亏吨超阈值</td><td><span class="tag tag-warn">P1</span></td><td class="r num">8 小时</td></tr>
+              <tr><td>包装破损</td><td><span class="tag tag-info">P2</span></td><td class="r num">24 小时</td></tr>
+              <tr><td>偏航告警</td><td><span class="tag tag-info">P2</span></td><td class="r num">4 小时</td></tr>
+              <tr><td>回单逾期</td><td><span class="tag tag-info">P2</span></td><td class="r num">24 小时</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar danger"></i><h3>渠道异常率排名</h3>
+          <span class="t-3 t-xs">末位纳入淘汰观察</span></div>
+        <div class="card-bd" style="padding:12px 14px"><div id="chRate"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar purple"></i><h3>近 11 天异常趋势</h3></div>
+        <div class="card-bd" style="padding:10px 12px"><div id="trend"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({
+  active: 'exception-center', title: '异常工单中心', desc: '停滞 / 偏航 / 超时 / 亏吨 / 破损 / 拒收 全流程处置与 SLA 管控',
+  role: { name: '张客服', desc: '平台客服主管', abbr: '张', color: 'purple' }
+});
+var M = MOCK;
+
+var LV = { '高': ['h', 'tag-danger', 'P0'], '中': ['m', 'tag-warn', 'P1'], '低': ['l', 'tag-info', 'P2'] };
+document.getElementById('tb').innerHTML = M.exceptions.map(function (e) {
+  var lv = LV[e.level];
+  var over = e.sla === '已超时';
+  var slaCls = over ? 'bad' : e.sla === '—' ? 'ok' : (parseInt(e.sla) < 2 ? 'warn' : 'ok');
+  var ch = M.ch(e.ch);
+  return '<tr class="tk-row ' + lv[0] + '">' +
+    '<td><span class="no">' + e.no + '</span><div class="cell-2">' + e.created + '</div></td>' +
+    '<td><b>' + e.type + '</b></td>' +
+    '<td><span class="tag ' + lv[1] + '">' + lv[2] + ' · ' + e.level + '</span></td>' +
+    '<td><span class="no">' + e.wb + '</span></td>' +
+    '<td><div class="row t-xs" style="gap:4px"><i style="width:7px;height:7px;border-radius:2px;background:' + ch.color + '"></i>' + ch.short + '</div>' +
+    '<div class="cell-2 num">' + e.plate + '</div></td>' +
+    '<td style="max-width:280px"><div style="line-height:1.5">' + e.desc + '</div></td>' +
+    '<td><span class="sla ' + slaCls + '">' + e.sla + '</span></td>' +
+    '<td>' + e.owner + '</td>' +
+    '<td><span class="tag ' + (e.status === '已关闭' ? 'tag-ok' : e.status === '理赔中' ? 'tag-purple' : 'tag-warn') + '">' + e.status + '</span></td>' +
+    '<td><button class="btn btn-xs btn-line">处理</button> <button class="btn btn-xs">留痕</button></td></tr>';
+}).join('');
+
+ZC.draw(function () {
+  ZC.map('#map', {
+    height: 172, tools: false,
+    nodes: [
+      { x: 78, y: 26, type: 'wh', name: '无锡' },
+      { x: 16, y: 66, type: 'dest', name: '合肥肥东' }
+    ],
+    route: [[78, 26], [60, 36], [44, 46]],
+    plan: [[44, 46], [30, 56], [16, 66]],
+    truck: { x: 44, y: 46, plate: '停滞 4.2h', pct: '59.8%' }
+  });
+  ZC.donut('#donut', {
+    size: 130, thick: 18, center: '31', centerSub: '本月异常',
+    items: [
+      { name: '到仓排队超时', value: 9, color: '#f59e0b', text: '9 件' },
+      { name: '亏吨超阈值', value: 7, color: '#e5484d', text: '7 件' },
+      { name: '在途停滞', value: 5, color: '#7c5cfc', text: '5 件' },
+      { name: '包装破损', value: 4, color: '#ff6b2c', text: '4 件' },
+      { name: '偏航告警', value: 4, color: '#0ea5e9', text: '4 件' },
+      { name: '其他（拒收等）', value: 2, color: '#64748b', text: '2 件' }
+    ]
+  });
+  ZC.hbar('#chRate', {
+    rank: true, thin: true, items: [
+      { name: '中吉物流联盟', value: 6.2, text: '6.2%', color: '#e5484d' },
+      { name: '货好拖平台', value: 5.1, text: '5.1%', color: '#f59e0b' },
+      { name: '路歌数字货运', value: 3.4, text: '3.4%', color: '#ff6b2c' },
+      { name: '运帮网络货运', value: 2.6, text: '2.6%', color: '#1b5af5' },
+      { name: '钢途专线', value: 1.4, text: '1.4%', color: '#0fa968' },
+      { name: '平台兜底车队', value: 0.8, text: '0.8%', color: '#64748b' }
+    ]
+  });
+  ZC.line('#trend', {
+    height: 168, labels: M.chart.days, dots: false,
+    series: [
+      { name: '异常件数', data: [4, 3, 5, 2, 3, 1, 4, 6, 3, 5, 5], color: '#e5484d' },
+      { name: '已闭环', data: [4, 3, 4, 2, 3, 1, 4, 5, 3, 4, 2], color: '#0fa968' }
+    ]
+  });
+});
+</script>
+</body>
+</html>

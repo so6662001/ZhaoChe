@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单据中心</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .dcard { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: #fff; }
+  .dimg { height: 128px; background: repeating-linear-gradient(45deg, #f7f9fc, #f7f9fc 8px, #eef2f8 8px, #eef2f8 16px);
+    display: grid; place-items: center; position: relative; }
+  .dimg .ocr-box { position: absolute; border: 1.5px dashed var(--brand); border-radius: 3px; background: rgba(27,90,245,.08); }
+  .dimg .ocr-lbl { position: absolute; font-size: 9px; background: var(--brand); color: #fff; padding: 0 3px; border-radius: 2px; }
+  .dinfo { padding: 10px 11px; }
+  .weigh-tb td, .weigh-tb th { font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="grid g5 mb12">
+    <div class="kpi"><div class="kpi-label">本月单据总量</div><div class="kpi-val">386<span class="kpi-unit">份</span></div>
+      <div class="kpi-sub">磅单 142 · 回单 168 · 提货单 76</div><div class="kpi-ico"><svg class="ic ic-18"><use href="#i-doc"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">待回传</div><div class="kpi-val">7<span class="kpi-unit">份</span></div>
+      <div class="kpi-sub t-warn">2 份已超 48h SLA</div><div class="kpi-ico warn"><svg class="ic ic-18"><use href="#i-upload"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">OCR 识别成功率</div><div class="kpi-val">96.4<span class="kpi-unit">%</span></div>
+      <div class="kpi-sub">14 份需人工复核</div><div class="kpi-ico purple"><svg class="ic ic-18"><use href="#i-code"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">亏吨超阈值</div><div class="kpi-val">4<span class="kpi-unit">单</span></div>
+      <div class="kpi-sub t-danger">合计亏吨 0.68 t</div><div class="kpi-ico danger"><svg class="ic ic-18"><use href="#i-scale"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">平均亏吨率</div><div class="kpi-val">0.21<span class="kpi-unit">%</span></div>
+      <div class="kpi-sub t-ok">低于阈值 0.3%</div><div class="kpi-ico ok"><svg class="ic ic-18"><use href="#i-percent"/></svg></div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 348px;align-items:start">
+    <div class="col gap12">
+      <div class="card">
+        <div class="card-hd" style="padding:0 16px">
+          <div class="tabs" style="border:none">
+            <div class="tab on">全部 <span class="cnt">386</span></div>
+            <div class="tab">磅单 <span class="cnt">142</span></div>
+            <div class="tab">签收回单 <span class="cnt">168</span></div>
+            <div class="tab">提货单 <span class="cnt">76</span></div>
+            <div class="tab">待复核 <span class="cnt">14</span></div>
+          </div>
+          <div class="right">
+            <div class="search" style="min-width:180px"><label><svg class="ic ic-14"><use href="#i-search"/></svg></label><input placeholder="运单号 / 车牌"></div>
+            <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-download"/></svg>批量下载</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb">
+            <thead><tr><th>运单号</th><th>单据类型</th><th>名称</th><th class="r">毛重</th><th class="r">皮重</th>
+              <th class="r">净重</th><th>OCR</th><th>校验结果</th><th>来源 / 时间</th><th style="width:110px">操作</th></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <div class="card-ft"><span class="t-xs t-3">共 386 份 · 显示最近 6 份</span><span class="spacer"></span>
+          <div class="btn-group"><button class="btn btn-sm">上一页</button><button class="btn btn-sm on">1</button><button class="btn btn-sm">下一页</button></div></div>
+      </div>
+
+      <!-- 影像与 OCR -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar purple"></i><h3>影像与 OCR 提取</h3>
+          <span class="t-3 t-xs">磅单自动识别毛重/皮重/净重并与申报吨位交叉校验</span>
+          <div class="right"><div class="seg"><span class="seg-i on">网格</span><span class="seg-i">大图对照</span></div></div>
+        </div>
+        <div class="card-bd">
+          <div class="grid g4" style="gap:12px" id="imgs"></div>
+        </div>
+      </div>
+
+      <!-- 亏吨台账 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar danger"></i><h3>亏吨与破损台账</h3>
+          <span class="t-3 t-xs">亏吨 ≤ 0.3% 免责，超出触发理赔工单</span>
+          <div class="right"><a class="btn btn-sm" href="exception-center.html">异常工单</a></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb weigh-tb">
+            <thead><tr><th>运单号</th><th>品类</th><th class="r">发货净重</th><th class="r">收货净重</th>
+              <th class="r">亏吨</th><th class="r">亏吨率</th><th>判定</th><th class="r">扣款 / 赔付</th><th>处理状态</th></tr></thead>
+            <tbody id="loss"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col gap12" style="position:sticky;top:72px">
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>OCR 校验规则</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="timeline" style="padding-left:20px">
+            <div class="tl-item done" style="padding-bottom:11px"><div class="tl-t">① 影像质量检测</div>
+              <div class="tl-d">分辨率 ≥ 1280px、清晰度评分 ≥ 0.7，否则自动退回重传</div></div>
+            <div class="tl-item done" style="padding-bottom:11px"><div class="tl-t">② 关键字段提取</div>
+              <div class="tl-d">磅单号、过磅时间、毛重、皮重、净重、车牌、货名</div></div>
+            <div class="tl-item done" style="padding-bottom:11px"><div class="tl-t">③ 逻辑校验</div>
+              <div class="tl-d">毛重 − 皮重 = 净重（容差 0.02t）；车牌与运单一致</div></div>
+            <div class="tl-item done" style="padding-bottom:11px"><div class="tl-t">④ 业务校验</div>
+              <div class="tl-d">净重 vs 申报吨位差异 ≤ 0.3% 免责；&gt; 3% 触发拼车分摊重算</div></div>
+            <div class="tl-item now" style="padding-bottom:0"><div class="tl-t">⑤ 人工复核队列</div>
+              <div class="tl-d">置信度 &lt; 0.85 或校验不通过进入复核，当前 14 份待处理</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>回单及时率（按渠道）</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div id="podRate"></div>
+          <div class="note mt8" style="font-size:11px">
+            回单能力：钢途/兜底支持电子签收，运帮/路歌/货好拖仅影像上传，中吉为线下寄送（及时率最低，纳入渠道评分扣分项）。
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar hot"></i><h3>亏吨率分布</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div id="lossChart"></div>
+        </div>
+      </div>
+
+      <div class="alert alert-warn">
+        <svg class="ic ic-14"><use href="#i-info"/></svg>
+        <div><b>钢铁物流特性</b>：理计与磅计差异、雨淋锈蚀、路损是三大高频争议来源。
+          平台要求<b>双向磅单</b>（发货磅 + 收货磅）并全程影像归档，作为责任界定依据。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({ active: 'document-center', title: '单据中心', desc: '提货单 / 磅单 / 回单影像归集与 OCR 校验' });
+var M = MOCK;
+
+document.getElementById('tb').innerHTML = M.docs.map(function (d) {
+  var pass = d.check === '通过';
+  return '<tr><td><span class="no">' + d.wb + '</span></td>' +
+    '<td><span class="tag ' + (d.type === '磅单' ? 'tag-purple' : d.type === '回单' ? 'tag-ok' : 'tag-brand') + '">' + d.type + '</span></td>' +
+    '<td>' + d.name + '</td>' +
+    '<td class="r num">' + (d.gross ? d.gross.toFixed(2) : '—') + '</td>' +
+    '<td class="r num">' + (d.tare ? d.tare.toFixed(2) : '—') + '</td>' +
+    '<td class="r num b6">' + d.net.toFixed(2) + '</td>' +
+    '<td>' + (d.ocr === '成功' ? '<span class="tag tag-ok">成功</span>' : '<span class="tag tag-warn">待复核</span>') + '</td>' +
+    '<td class="' + (pass ? '' : 't-warn') + '" style="max-width:200px">' + d.check + '</td>' +
+    '<td><div class="t-xs">' + d.by + '</div><div class="cell-2 num">' + d.t + '</div></td>' +
+    '<td><button class="btn btn-xs btn-line">查看影像</button> <button class="btn btn-xs">下载</button></td></tr>';
+}).join('');
+
+/* 影像卡（模拟磅单 OCR 框） */
+var IMGS = [
+  { t: '磅单', n: 'WB24081300089 发货磅', st: 'ok', d: '毛 48.62 / 皮 24.24 / 净 24.38', c: 0.97 },
+  { t: '磅单', n: 'WB24081200041 收货磅', st: 'warn', d: '净 31.06，亏吨 0.14t（0.45%）', c: 0.94 },
+  { t: '回单', n: 'WB24081200041 签收回单', st: 'ok', d: '收货人签字 + 公司章', c: 0.96 },
+  { t: '回单', n: 'WB24081300077 卸点2 回单', st: 'bad', d: '影像模糊，清晰度 0.58 < 0.7', c: 0.58 }
+];
+document.getElementById('imgs').innerHTML = IMGS.map(function (m) {
+  var col = m.st === 'ok' ? 'ok' : m.st === 'warn' ? 'warn' : 'danger';
+  return '<div class="dcard">' +
+    '<div class="dimg">' +
+      (m.st === 'bad' ? '<svg class="ic ic-32 t-4" style="filter:blur(1.6px)"><use href="#i-doc"/></svg>'
+        : '<svg class="ic ic-32 t-4"><use href="#i-' + (m.t === '磅单' ? 'scale' : 'file') + '"/></svg>') +
+      (m.st !== 'bad' ? '<div class="ocr-box" style="left:14%;top:26%;width:32%;height:15%"></div>' +
+        '<div class="ocr-lbl" style="left:14%;top:19%">毛重</div>' +
+        '<div class="ocr-box" style="left:54%;top:26%;width:30%;height:15%"></div>' +
+        '<div class="ocr-lbl" style="left:54%;top:19%">皮重</div>' +
+        '<div class="ocr-box" style="left:14%;top:56%;width:70%;height:16%;border-color:var(--ok);background:rgba(15,169,104,.1)"></div>' +
+        '<div class="ocr-lbl" style="left:14%;top:49%;background:var(--ok)">净重</div>' : '') +
+    '</div>' +
+    '<div class="dinfo"><div class="row"><span class="tag tag-' + (m.t === '磅单' ? 'purple' : 'ok') + '">' + m.t + '</span>' +
+    '<span class="spacer"></span><span class="tag tag-' + col + '">' + (m.st === 'ok' ? '校验通过' : m.st === 'warn' ? '待确认' : '已退回') + '</span></div>' +
+    '<div class="b6 mt4 ell" style="font-size:11.8px">' + m.n + '</div>' +
+    '<div class="t-xs t-3 mt4" style="line-height:1.5">' + m.d + '</div>' +
+    '<div class="row mt4 t-xs"><span class="t-3">置信度</span><span class="spacer"></span>' +
+    '<b class="num ' + (m.c >= .85 ? 't-ok' : 't-danger') + '">' + m.c.toFixed(2) + '</b></div></div></div>';
+}).join('');
+
+/* 亏吨台账 */
+var LOSS = [
+  { wb: 'WB24081000188', cat: '中厚板', a: 26.40, b: 26.28, cut: -320, st: '理赔核定中', lv: 'bad' },
+  { wb: 'WB24081200041', cat: '螺纹钢', a: 31.20, b: 31.06, cut: -180, st: '待货主确认', lv: 'bad' },
+  { wb: 'WB24081300089', cat: '热轧卷', a: 24.50, b: 24.38, cut: 0, st: '待收货磅', lv: 'warn' },
+  { wb: 'WB24081300077', cat: '无缝管', a: 15.50, b: 15.42, cut: 0, st: '免责关闭', lv: 'ok' },
+  { wb: 'WB24080900142', cat: '镀锌板', a: 18.60, b: 18.58, cut: -480, st: '破损赔付中', lv: 'bad' }
+];
+document.getElementById('loss').innerHTML = LOSS.map(function (l) {
+  var loss = +(l.a - l.b).toFixed(2), rate = loss / l.a;
+  var over = rate > 0.003;
+  return '<tr><td><span class="no">' + l.wb + '</span></td><td>' + l.cat + '</td>' +
+    '<td class="r num">' + l.a.toFixed(2) + '</td><td class="r num">' + l.b.toFixed(2) + '</td>' +
+    '<td class="r num ' + (over ? 't-danger b6' : '') + '">-' + loss.toFixed(2) + '</td>' +
+    '<td class="r num ' + (over ? 't-danger b6' : 't-ok') + '">' + ZC.pct(rate, 2) + '</td>' +
+    '<td>' + (over ? '<span class="tag tag-danger">超阈值</span>' : '<span class="tag tag-ok">免责范围</span>') + '</td>' +
+    '<td class="r num">' + (l.cut ? '<b class="t-danger">¥' + l.cut + '</b>' : '—') + '</td>' +
+    '<td><span class="tag tag-' + (l.lv === 'ok' ? 'ok' : l.lv === 'warn' ? 'warn' : 'danger') + '">' + l.st + '</span></td></tr>';
+}).join('');
+
+ZC.draw(function () {
+  ZC.hbar('#podRate', {
+    thin: true, items: [
+      { name: '钢途专线（电子签）', value: 99.2, text: '99.2%', color: '#7c5cfc' },
+      { name: '平台兜底车队', value: 100, text: '100%', color: '#64748b' },
+      { name: '运帮网络货运', value: 94.6, text: '94.6%', color: '#1b5af5' },
+      { name: '路歌数字货运', value: 91.2, text: '91.2%', color: '#ff6b2c' },
+      { name: '货好拖平台', value: 86.4, text: '86.4%', color: '#0fa968' },
+      { name: '中吉物流联盟（线下）', value: 72.8, text: '72.8%', color: '#f59e0b' }
+    ]
+  });
+  ZC.bar('#lossChart', {
+    height: 168, legend: false, labels: ['0~0.1%', '0.1~0.2%', '0.2~0.3%', '0.3~0.5%', '>0.5%'],
+    series: [{ name: '运单数', data: [62, 44, 28, 6, 2], color: '#ff6b2c' }]
+  });
+});
+</script>
+</body>
+</html>
