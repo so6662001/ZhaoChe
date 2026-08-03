@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>调度作战台</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .war-hd { background: var(--ink); color: #fff; border-radius: var(--r); padding: 12px 16px; }
+  .war-kpi { text-align: center; padding: 0 16px; border-right: 1px solid rgba(255,255,255,.12); }
+  .war-kpi:last-child { border-right: none; }
+  .war-kpi .v { font-size: 22px; font-weight: 800; font-family: var(--mono); }
+  .war-kpi .l { font-size: 11px; color: #8994ab; margin-top: 1px; }
+  .lane { background: #eef1f6; border-radius: var(--r); padding: 10px; }
+  .lane-hd { display: flex; align-items: center; gap: 7px; padding: 2px 4px 9px; font-size: 12.5px; font-weight: 700; }
+  .lane-hd .n { background: #fff; font-size: 11px; padding: 0 6px; border-radius: 8px; color: var(--text-2); }
+  .jcard { background: #fff; border-radius: 8px; padding: 10px 11px; box-shadow: var(--sh-1); margin-bottom: 8px; border-left: 3px solid var(--brand); }
+  .jcard:hover { box-shadow: var(--sh-2); }
+  .jcard.hot { border-left-color: var(--hot); }
+  .jcard.warn { border-left-color: var(--warn); }
+  .jcard.danger { border-left-color: var(--danger); }
+  .jcard.purple { border-left-color: var(--purple); }
+  .feed-scroll { max-height: 380px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="war-hd mb12">
+    <div class="row">
+      <svg class="ic ic-24" style="color:var(--hot)"><use href="#i-console"/></svg>
+      <div>
+        <div class="b7" style="font-size:15px">华东区调度作战台</div>
+        <div class="t-xs" style="color:#8994ab">李调度 · 值班 08:00~20:00 · 覆盖无锡 / 上海 / 苏州 / 杭州 / 常州 / 南通 6 城</div>
+      </div>
+      <span class="spacer"></span>
+      <div class="row">
+        <div class="war-kpi"><div class="v" style="color:#ffb185">7</div><div class="l">待撮合</div></div>
+        <div class="war-kpi"><div class="v" style="color:#ffd68a">8</div><div class="l">待定标</div></div>
+        <div class="war-kpi"><div class="v">14</div><div class="l">在途监控</div></div>
+        <div class="war-kpi"><div class="v" style="color:#ff8f8f">5</div><div class="l">异常待处理</div></div>
+        <div class="war-kpi"><div class="v" style="color:#7fe6b4">92.6%</div><div class="l">SLA 达成</div></div>
+      </div>
+      <button class="btn" style="background:var(--hot);border-color:var(--hot);color:#fff;margin-left:14px">
+        <svg class="ic ic-14"><use href="#i-lightning"/></svg>一键批量撮合</button>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 340px;align-items:start">
+    <div class="col gap12">
+      <!-- 三泳道 -->
+      <div class="grid g3" style="gap:12px;align-items:start">
+        <div class="lane">
+          <div class="lane-hd"><svg class="ic ic-14 t-hot"><use href="#i-users"/></svg>待撮合拼车<span class="n">7</span>
+            <span class="spacer"></span><span class="link t-xs">全部</span></div>
+          <div id="lane1"></div>
+        </div>
+        <div class="lane">
+          <div class="lane-hd"><svg class="ic ic-14 t-warn"><use href="#i-gavel"/></svg>待定标竞价<span class="n">8</span>
+            <span class="spacer"></span><span class="link t-xs">全部</span></div>
+          <div id="lane2"></div>
+        </div>
+        <div class="lane">
+          <div class="lane-hd"><svg class="ic ic-14 t-danger"><use href="#i-alert"/></svg>异常与催办<span class="n">5</span>
+            <span class="spacer"></span><span class="link t-xs">全部</span></div>
+          <div id="lane3"></div>
+        </div>
+      </div>
+
+      <!-- 地图总览 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar"></i><h3>华东区运力与货源态势</h3>
+          <span class="t-3 t-xs">在途 14 单 · 待发运 12 票 · 空返车源 12 台</span>
+          <div class="right">
+            <div class="seg"><span class="seg-i on">全部</span><span class="seg-i">在途</span><span class="seg-i">拼车池</span><span class="seg-i">空返车</span></div>
+          </div>
+        </div>
+        <div class="card-bd" style="padding:12px">
+          <div id="map"></div>
+        </div>
+      </div>
+
+      <!-- 渠道健康速览 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar purple"></i><h3>渠道健康速览</h3>
+          <div class="right"><a class="btn btn-sm" href="channel-monitor.html">接口监控</a>
+            <a class="btn btn-sm" href="channel-manage.html">渠道管理</a></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb compact">
+            <thead><tr><th>渠道</th><th>状态</th><th class="r">今日推单</th><th class="r">成单率</th>
+              <th class="r">首报价</th><th class="r">接口成功率</th><th class="r">配额</th><th class="r">评分</th><th>动作</th></tr></thead>
+            <tbody id="chtb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col gap12" style="position:sticky;top:72px">
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>实时事件流</h3>
+          <span class="stat t-ok pulse t-xs">实时</span>
+          <div class="right"><span class="link t-xs">筛选</span></div></div>
+        <div class="card-bd feed-scroll" style="padding:4px 14px 12px">
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar hot"></i><h3>撮合机会雷达</h3>
+          <span class="tag tag-hot">3 个高价值桶</span></div>
+        <div class="card-bd" style="padding:11px 13px" id="radar"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>今日调度绩效</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="grid g2" style="gap:10px">
+            <div class="kv-box"><div class="t-xs t-3">人工撮合成组</div><div class="num b7">4 组</div><div class="t-xs t-ok">额外省 ¥1,860</div></div>
+            <div class="kv-box"><div class="t-xs t-3">流标救回</div><div class="num b7">3 单</div><div class="t-xs t-ok">救回率 100%</div></div>
+            <div class="kv-box"><div class="t-xs t-3">异常闭环</div><div class="num b7">6 件</div><div class="t-xs t-3">平均 1.8h</div></div>
+            <div class="kv-box"><div class="t-xs t-3">催办响应</div><div class="num b7">12 次</div><div class="t-xs t-3">平均 4 分钟</div></div>
+          </div>
+          <div class="divider"></div>
+          <div id="perf"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar danger"></i><h3>兜底运力</h3></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="row t-xs mb8"><span class="t-3">自有/合作车队可用</span><span class="spacer"></span><b class="num">6 / 10 台</b></div>
+          <div class="pbar lg mb12"><i class="ok" style="width:60%"></i></div>
+          <table class="tb compact" style="font-size:11px">
+            <thead><tr><th>车牌</th><th>车型</th><th>位置</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td class="num">苏B·9T2**1</td><td>17.5m</td><td>无锡</td><td><span class="tag tag-ok" style="height:16px;font-size:9.5px">可用</span></td></tr>
+              <tr><td class="num">沪C·4K8**7</td><td>17.5m</td><td>上海</td><td><span class="tag tag-ok" style="height:16px;font-size:9.5px">可用</span></td></tr>
+              <tr><td class="num">苏E·2M5**3</td><td>13m</td><td>苏州</td><td><span class="tag tag-warn" style="height:16px;font-size:9.5px">在途</span></td></tr>
+              <tr><td class="num">浙A·7P6**9</td><td>9.6m 吊</td><td>杭州</td><td><span class="tag tag-ok" style="height:16px;font-size:9.5px">可用</span></td></tr>
+            </tbody>
+          </table>
+          <button class="btn btn-sm btn-block mt12">调派兜底车辆</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({
+  active: 'dispatch-console', title: '调度作战台', desc: '撮合 / 定标 / 异常 三线并行作战视图',
+  role: { name: '李调度', desc: '平台调度员 · 华东区', abbr: '李', color: 'orange' }
+});
+var M = MOCK;
+
+var L1 = [
+  { g: 'CP240815003', r: '无锡 → 苏州/常州', n: 3, w: 26.8, fill: 0.766, cd: '08:59', cls: 'hot', tip: '可加入苏合 9.8t → 93.3%' },
+  { g: '待成组桶 B2', r: '上海 → 宁波', n: 2, w: 17.7, fill: 0.632, cd: '19:20', cls: 'warn', tip: '满载偏低，建议补贴或延长' },
+  { g: '待成组桶 B3', r: '佛山 → 广州', n: 2, w: 20.6, fill: 0.588, cd: '11:40', cls: 'warn', tip: '同城短途，可考虑降级 13m 车' },
+  { g: 'CP240816007', r: '无锡 → 南通', n: 2, w: 30.4, fill: 0.868, cd: '04:12', cls: '', tip: '已达阈值，建议立即锁定' },
+  { g: '待成组桶 B5', r: '天津 → 唐山', n: 3, w: 24.2, fill: 0.691, cd: '22:05', cls: 'warn', tip: '' }
+];
+document.getElementById('lane1').innerHTML = L1.map(function (x) {
+  return '<a class="jcard ' + x.cls + '" href="carpool-match.html">' +
+    '<div class="row"><span class="no" style="font-size:11px">' + x.g + '</span><span class="spacer"></span>' +
+    '<span class="t-xs t-3">剩 ' + x.cd + '</span></div>' +
+    '<div class="b6 mt4" style="font-size:12px">' + x.r + '</div>' +
+    '<div class="t-xs t-3 mt4">' + x.n + ' 票 · <span class="num">' + x.w + '</span>t</div>' +
+    '<div class="row mt4" style="gap:5px"><span class="pbar f1"><i class="' + (x.fill >= .85 ? 'ok' : 'hot') + '" style="width:' + (x.fill * 100) + '%"></i></span>' +
+    '<b class="num t-xs ' + (x.fill >= .85 ? 't-ok' : 't-hot') + '">' + ZC.pct(x.fill, 1) + '</b></div>' +
+    (x.tip ? '<div class="t-xs mt4" style="color:var(--hot);line-height:1.45">' + x.tip + '</div>' : '') + '</a>';
+}).join('');
+
+var L2 = [
+  { no: 'TD24081500267', r: '上海 → 杭州', b: 7, min: 2480, ref: 2560, cd: '00:26', cls: 'warn', tip: '推荐运帮·王建国 ¥2,520' },
+  { no: 'TD24081500402', r: '无锡 → 南京', b: 6, min: 1980, ref: 2060, cd: '00:12', cls: 'danger', tip: '即将截止，需尽快定标' },
+  { no: 'TD24081500452', r: '无锡 → 合肥', b: 0, min: 0, ref: 2860, cd: '00:08', cls: 'danger', tip: '无报价，将触发加价重发' },
+  { no: 'TD24081500431', r: '天津 → 唐山', b: 5, min: 2240, ref: 2320, cd: '01:36', cls: '', tip: '' },
+  { no: 'TD24081500447', r: '上海 → 宁波', b: 2, min: 1380, ref: 1420, cd: '02:12', cls: '', tip: '报价偏少，已追加渠道' }
+];
+document.getElementById('lane2').innerHTML = L2.map(function (x) {
+  return '<a class="jcard ' + x.cls + '" href="bidding-hall.html">' +
+    '<div class="row"><span class="no" style="font-size:11px">' + x.no + '</span><span class="spacer"></span>' +
+    '<span class="t-xs ' + (x.cls === 'danger' ? 't-danger b6' : 't-3') + '">剩 ' + x.cd + '</span></div>' +
+    '<div class="b6 mt4" style="font-size:12px">' + x.r + '</div>' +
+    '<div class="row mt4 t-xs"><span class="' + (x.b ? 't-brand b6' : 't-danger b6') + '">' + (x.b ? x.b + ' 条报价' : '无报价') + '</span>' +
+    '<span class="spacer"></span><span class="num t-3">' + (x.min ? '最低 ¥' + ZC.money(x.min) : '参考 ¥' + ZC.money(x.ref)) + '</span></div>' +
+    (x.tip ? '<div class="t-xs mt4 t-2" style="line-height:1.45">' + x.tip + '</div>' : '') + '</a>';
+}).join('');
+
+var L3 = [
+  { no: 'EX240816031', t: '在途停滞 4.2h', wb: 'WB24081100022', sla: '00:38', cls: 'danger' },
+  { no: 'EX240816028', t: '到仓排队 2.3h', wb: 'WB24081400156', sla: '01:52', cls: 'warn' },
+  { no: 'EX240815019', t: '亏吨 0.45% 超标', wb: 'WB24081000188', sla: '06:10', cls: 'purple' },
+  { no: 'EX240815012', t: '包装破损（2 卷）', wb: 'WB24080900142', sla: '已超时', cls: 'danger' },
+  { no: '—', t: '回单影像模糊已退回', wb: 'WB24081300077', sla: '35:20', cls: '' }
+];
+document.getElementById('lane3').innerHTML = L3.map(function (x) {
+  return '<a class="jcard ' + x.cls + '" href="exception-center.html">' +
+    '<div class="row"><span class="no" style="font-size:11px">' + x.no + '</span><span class="spacer"></span>' +
+    '<span class="t-xs ' + (x.sla === '已超时' ? 't-danger b6' : 't-3') + '">SLA ' + x.sla + '</span></div>' +
+    '<div class="b6 mt4" style="font-size:12px">' + x.t + '</div>' +
+    '<div class="t-xs t-3 mt4 no">' + x.wb + '</div></a>';
+}).join('');
+
+/* 渠道表 */
+document.getElementById('chtb').innerHTML = M.channelStats.map(function (c) {
+  var ch = M.ch(c.code);
+  var st = c.status === 'ENABLED' ? ['tag-ok', '启用'] : c.status === 'GRAY' ? ['tag-warn', '灰度'] : ['tag', '停用'];
+  return '<tr><td><div class="row" style="gap:5px"><i style="width:8px;height:8px;border-radius:2px;background:' + ch.color + '"></i>' +
+    '<b>' + c.name + '</b></div><div class="cell-2">' + c.type + (c.multiStop ? ' · 支持多点' : ' · 不支持多点') + '</div></td>' +
+    '<td><span class="tag ' + st[0] + '">' + st[1] + '</span></td>' +
+    '<td class="r num">' + Math.round(c.orders / 14) + '</td>' +
+    '<td class="r num">' + ZC.pct(c.win, 0) + '</td>' +
+    '<td class="r num">' + c.avgFirstBid + ' min</td>' +
+    '<td class="r num ' + (c.api < 0.995 ? 't-warn' : 't-ok') + '">' + (c.api * 100).toFixed(2) + '%</td>' +
+    '<td class="r num t-3">' + c.quota + '</td>' +
+    '<td class="r"><b class="num ' + (c.score >= 90 ? 't-ok' : c.score >= 80 ? 't-warn' : 't-danger') + '">' + c.score + '</b></td>' +
+    '<td><button class="btn btn-xs">' + (c.status === 'GRAY' ? '提量' : '限流') + '</button></td></tr>';
+}).join('');
+
+/* 事件流 */
+document.getElementById('feed').innerHTML = M.events.concat(M.events.slice(0, 4)).map(function (e, i) {
+  return '<div class="feed-i"><div class="feed-ic" style="background:var(--' + e.c + '-1);color:var(--' + e.c + ')">' +
+    ZC.icon(e.ic, 'ic-14') + '</div><div class="f1"><div style="line-height:1.55">' + e.txt + '</div>' +
+    '<div class="t-xs t-4 mt4">' + e.t + '</div></div></div>';
+}).join('');
+
+/* 撮合雷达 */
+var RD = [
+  { k: '无锡库 × 苏常集群 × 今日上午', v: 950, n: 6, fill: 0.933 },
+  { k: '上海库 × 宁波集群 × 明日全天', v: 520, n: 2, fill: 0.632 },
+  { k: '天津库 × 唐山集群 × 今日下午', v: 380, n: 3, fill: 0.691 }
+];
+document.getElementById('radar').innerHTML = RD.map(function (r) {
+  return '<div style="border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:8px">' +
+    '<div class="b6" style="font-size:11.8px;line-height:1.4">' + r.k + '</div>' +
+    '<div class="row mt4 t-xs"><span class="t-3">' + r.n + ' 票 · 可达 ' + ZC.pct(r.fill, 1) + '</span>' +
+    '<span class="spacer"></span><b class="t-ok num">可省 ¥' + r.v + '</b></div>' +
+    '<div class="pbar mt4"><i class="' + (r.fill >= .85 ? 'ok' : 'hot') + '" style="width:' + (r.fill * 100) + '%"></i></div>' +
+    '<a class="btn btn-xs btn-hot btn-block mt8" href="carpool-match.html">立即撮合</a></div>';
+}).join('');
+
+ZC.draw(function () {
+  ZC.map('#map', {
+    height: 296,
+    nodes: [
+      { x: 28, y: 34, type: 'wh', name: '无锡东方钢材城', sub: '待发运 6 票 / 61.6t' },
+      { x: 62, y: 32, type: 'wh', name: '上海宝山/嘉定', sub: '待发运 4 票 / 55.7t' },
+      { x: 46, y: 18, type: 'dest', name: '南通' },
+      { x: 54, y: 48, type: 'dest', name: '苏州' },
+      { x: 32, y: 70, type: 'dest', name: '杭州' },
+      { x: 80, y: 56, type: 'dest', name: '宁波' },
+      { x: 14, y: 52, type: 'stop', label: '!', name: '合肥（异常）' }
+    ],
+    lines: [
+      { pts: [[62, 32], [58, 40], [54, 48]], color: '#1b5af5', w: 2.4 },
+      { pts: [[28, 34], [38, 42], [54, 48]], color: '#1b5af5', w: 2.4 },
+      { pts: [[62, 32], [58, 50], [32, 70]], color: '#0ea5e9', w: 2 },
+      { pts: [[62, 32], [72, 44], [80, 56]], color: '#7c5cfc', w: 2 },
+      { pts: [[28, 34], [36, 26], [46, 18]], color: '#0fa968', w: 2 },
+      { pts: [[28, 34], [20, 44], [14, 52]], color: '#e5484d', w: 2.6 }
+    ],
+    truck: { x: 54, y: 48, plate: '在途 14 单', pct: '' },
+    legend: [['提货仓', '#1b5af5'], ['卸货城市', '#0fa968'], ['异常运单', '#e5484d'], ['拼车线路', '#7c5cfc']]
+  });
+  ZC.hbar('#perf', {
+    thin: true, items: [
+      { name: '定标及时率', value: 96, text: '96%', color: '#1b5af5' },
+      { name: '撮合成组率', value: 71, text: '71%', color: '#ff6b2c' },
+      { name: '异常 SLA 达成', value: 93, text: '93%', color: '#0fa968' },
+      { name: '货主满意度', value: 88, text: '88', color: '#7c5cfc' }
+    ]
+  });
+});
+</script>
+</body>
+</html>

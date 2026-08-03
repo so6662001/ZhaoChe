@@ -323,17 +323,19 @@
     var X = function (i) { return pad.l + i * step; };
     var Y = function (v) { return pad.t + ih - v / max * ih; };
 
+    var gc = o.dark ? 'rgba(90,140,240,.2)' : '#eef1f6';
+    var tc = o.dark ? '#8ba6d6' : '#8b95a8';
     var g = '';
     for (var k = 0; k <= 4; k++) {
       var y = pad.t + ih - ih / 4 * k;
       g += '<line x1="' + pad.l + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.r) + '" y2="' + y.toFixed(1) +
-        '" stroke="#eef1f6" stroke-width="1"/>' +
-        '<text x="' + (pad.l - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="#8b95a8">' +
+        '" stroke="' + gc + '" stroke-width="1"/>' +
+        '<text x="' + (pad.l - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="' + tc + '">' +
         fmtAxis(max / 4 * k) + '</text>';
     }
     labels.forEach(function (l, i) {
       if (labels.length > 12 && i % 2) return;
-      g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#8b95a8">' + l + '</text>';
+      g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="' + tc + '">' + l + '</text>';
     });
 
     var defs = '', body = '', dots = '', legend = '';
@@ -359,7 +361,7 @@
       }
       legend += '<g transform="translate(' + (pad.l + si * 96) + ',14)">' +
         '<rect x="0" y="-5" width="10" height="3" rx="1.5" fill="' + c + '"/>' +
-        '<text x="15" y="0" font-size="11" fill="#55617a">' + s.name + '</text></g>';
+        '<text x="15" y="0" font-size="11" fill="' + (o.dark ? '#a9c0e8' : '#55617a') + '">' + s.name + '</text></g>';
     });
 
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:' + H + 'px">' +
@@ -385,16 +387,18 @@
     var inner = stack ? bw * 0.46 : bw * 0.62 / series.length;
     var Y = function (v) { return pad.t + ih - v / max * ih; };
 
+    var gc = o.dark ? 'rgba(90,140,240,.2)' : '#eef1f6';
+    var tc = o.dark ? '#8ba6d6' : '#8b95a8';
     var g = '';
     for (var k = 0; k <= 4; k++) {
       var y = pad.t + ih - ih / 4 * k;
-      g += '<line x1="' + pad.l + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.r) + '" y2="' + y.toFixed(1) + '" stroke="#eef1f6"/>' +
-        '<text x="' + (pad.l - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="#8b95a8">' + fmtAxis(max / 4 * k) + '</text>';
+      g += '<line x1="' + pad.l + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.r) + '" y2="' + y.toFixed(1) + '" stroke="' + gc + '"/>' +
+        '<text x="' + (pad.l - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="' + tc + '">' + fmtAxis(max / 4 * k) + '</text>';
     }
     var body = '', legend = '';
     labels.forEach(function (l, i) {
       var cx = pad.l + bw * i + bw / 2;
-      g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="#8b95a8">' + l + '</text>';
+      g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="' + tc + '">' + l + '</text>';
       var acc = 0;
       series.forEach(function (s, si) {
         var c = s.color || PAL[si % PAL.length];
@@ -412,7 +416,7 @@
     series.forEach(function (s, si) {
       legend += '<g transform="translate(' + (pad.l + si * 90) + ',14)">' +
         '<rect x="0" y="-7" width="9" height="9" rx="2" fill="' + (s.color || PAL[si % PAL.length]) + '"/>' +
-        '<text x="14" y="0" font-size="11" fill="#55617a">' + s.name + '</text></g>';
+        '<text x="14" y="0" font-size="11" fill="' + (o.dark ? '#a9c0e8' : '#55617a') + '">' + s.name + '</text></g>';
     });
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:' + H + 'px">' + g + body +
       (o.legend === false ? '' : legend) + '</svg>';
@@ -426,11 +430,11 @@
     var html = '';
     items.forEach(function (it, i) {
       var c = it.color || PAL[i % PAL.length];
-      html += '<div style="margin-bottom:' + (i === items.length - 1 ? 0 : 9) + 'px">' +
+      html += '<div style="margin-bottom:' + (i === items.length - 1 ? 0 : 9) + 'px' + (o.dark ? ';color:#cfe0ff' : '') + '">' +
         '<div class="row" style="font-size:11.5px;margin-bottom:3px"><span class="' + (o.rankStyle ? 'b6' : '') + '">' +
         (o.rank ? '<span class="num t-3" style="display:inline-block;width:14px">' + (i + 1) + '</span>' : '') + it.name + '</span>' +
         '<span class="spacer"></span><span class="num b6">' + (it.text || ZC.money(it.value)) + '</span></div>' +
-        '<div class="pbar" style="height:' + (o.thin ? 5 : 7) + 'px"><i style="width:' + (it.value / max * 100).toFixed(1) +
+        '<div class="pbar" style="height:' + (o.thin ? 5 : 7) + 'px' + (o.dark ? ';background:rgba(90,140,240,.22)' : '') + '"><i style="width:' + (it.value / max * 100).toFixed(1) +
         '%;background:' + c + '"></i></div></div>';
     });
     el.innerHTML = html;
@@ -454,15 +458,16 @@
       ang += a;
     });
     var center = o.center
-      ? '<div class="txt"><div style="font-size:' + (o.centerSize || 21) + 'px;font-weight:700;font-family:var(--mono)">' +
-        o.center + '</div><div style="font-size:11px;color:var(--text-3)">' + (o.centerSub || '') + '</div></div>' : '';
+      ? '<div class="txt"><div style="font-size:' + (o.centerSize || 21) + 'px;font-weight:700;font-family:var(--mono)' +
+        (o.dark ? ';color:#57d9ff' : '') + '">' + o.center + '</div><div style="font-size:11px;color:' +
+        (o.dark ? '#8ba6d6' : 'var(--text-3)') + '">' + (o.centerSub || '') + '</div></div>' : '';
     var legend = '';
     if (o.legend !== false) {
       legend = '<div style="flex:1;min-width:0">';
       o.items.forEach(function (it, i) {
         legend += '<div class="row" style="font-size:11.5px;padding:2.5px 0">' +
           '<i style="width:8px;height:8px;border-radius:2px;background:' + (it.color || PAL[i % PAL.length]) + ';flex:none"></i>' +
-          '<span class="ell" style="max-width:118px">' + it.name + '</span><span class="spacer"></span>' +
+          '<span class="ell" style="max-width:118px' + (o.dark ? ';color:#a9c0e8' : '') + '">' + it.name + '</span><span class="spacer"></span>' +
           '<span class="num b6">' + (it.text || ZC.pct(it.value / total, 0)) + '</span></div>';
       });
       legend += '</div>';
@@ -470,7 +475,7 @@
     el.innerHTML = '<div class="row gap16" style="justify-content:center">' +
       '<div class="fill-ring" style="width:' + size + 'px;height:' + size + 'px;flex:none">' +
       '<svg width="' + size + '" height="' + size + '"><circle cx="' + r + '" cy="' + r + '" r="' + rr +
-      '" fill="none" stroke="#f0f3f8" stroke-width="' + thick + '"/>' + arcs + '</svg>' + center + '</div>' + legend + '</div>';
+      '" fill="none" stroke="' + (o.dark ? 'rgba(90,140,240,.18)' : '#f0f3f8') + '" stroke-width="' + thick + '"/>' + arcs + '</svg>' + center + '</div>' + legend + '</div>';
   };
 
   /* 迷你走势 */

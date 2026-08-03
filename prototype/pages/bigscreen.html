@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>找车 ZhaoChe · 钢铁物流调度指挥大屏</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .sc-grid { display: grid; grid-template-columns: 330px 1fr 330px; gap: 12px; align-items: start; }
+  .sc-row { display: grid; gap: 12px; }
+  .sc-list { max-height: 210px; overflow: hidden; position: relative; }
+  .sc-li { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 11.5px;
+    border-bottom: 1px dashed rgba(90,140,240,.16); }
+  .sc-li:last-child { border-bottom: none; }
+  .sc-tag { font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
+  .sc-alert { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px dashed rgba(90,140,240,.16); font-size: 11.5px; }
+  .sc-alert:last-child { border-bottom: none; }
+  .sc-lv { width: 19px; height: 19px; border-radius: 5px; display: grid; place-items: center; font-size: 10px;
+    font-weight: 700; color: #fff; flex: none; }
+  .sc-ch { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 11.5px; }
+  .marq { animation: marq 22s linear infinite; }
+  @keyframes marq { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+  .sc-top-bar { display: flex; align-items: center; gap: 16px; }
+  .sc-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ff0a8; box-shadow: 0 0 8px #4ff0a8; }
+  a.sc-back { position: fixed; right: 18px; bottom: 18px; z-index: 50; background: rgba(30,55,110,.85);
+    border: 1px solid rgba(90,140,240,.5); color: #cfe0ff; padding: 7px 13px; border-radius: 8px; font-size: 12px; }
+  a.sc-back:hover { background: rgba(50,90,180,.9); }
+</style>
+</head>
+<body class="screen">
+<div class="sc-wrap">
+
+  <!-- 头 -->
+  <div class="sc-hd">
+    <div class="sb-logo" style="width:34px;height:34px"><svg class="ic ic-20" style="color:#fff"><use href="#i-truck"/></svg></div>
+    <div class="sc-title">找车 ZhaoChe · 钢铁物流调度指挥中心</div>
+    <span class="tag" style="background:rgba(90,140,240,.22);color:#9fbaf0;border:1px solid rgba(90,140,240,.4)">
+      信息整合平台 · 对接 6 家第三方运力</span>
+    <span class="spacer"></span>
+    <div class="sc-top-bar">
+      <span style="font-size:12px;color:#8ba6d6"><i class="sc-dot" style="display:inline-block;margin-right:5px"></i>渠道全部在线</span>
+      <span style="font-size:12px;color:#8ba6d6">轨迹覆盖 99.6%</span>
+      <span style="font-size:12px;color:#8ba6d6">接口成功率 99.62%</span>
+      <span id="clock" style="font-size:19px;font-weight:800;font-family:var(--mono);color:#57d9ff"></span>
+    </div>
+  </div>
+
+  <!-- KPI 条 -->
+  <div class="sc-card mb12">
+    <div class="grid" style="grid-template-columns:repeat(8,1fr);gap:0;padding:4px 0">
+      <div class="sc-kpi" style="border-right:1px solid rgba(90,140,240,.18)"><div class="v">571</div><div class="l">本期需求单量</div></div>
+      <div class="sc-kpi" style="border-right:1px solid rgba(90,140,240,.18)"><div class="v green">520</div><div class="l">成交单量</div></div>
+      <div class="sc-kpi" style="border-right:1px solid rgba(90,140,240,.18)"><div class="v">16,102</div><div class="l">发运吨位（吨）</div></div>
+      <div class="sc-kpi" style="border-right:1px solid rgba(90,140,240,.18)"><div class="v">138.6</div><div class="l">运费流水（万元）</div></div>
+      <div class="sc-kpi" style="border-right:1px solid rgba(90,140,240,.18)"><div class="v orange">90.2%</div><div class="l">平均满载率</div></div>
+      <div class="sc-kpi" style="border-right:1px solid rgba(90,140,240,.18)"><div class="v orange">27.1%</div><div class="l">拼车单吨降幅</div></div>
+      <div class="sc-kpi" style="border-right:1px solid rgba(90,140,240,.18)"><div class="v green">3.86</div><div class="l">拼车节省（万元）</div></div>
+      <div class="sc-kpi"><div class="v" style="color:#ff8f8f">5</div><div class="l">异常待处理</div></div>
+    </div>
+  </div>
+
+  <div class="sc-grid">
+    <!-- 左列 -->
+    <div class="sc-row">
+      <div class="sc-card">
+        <div class="sc-hd2"><svg class="ic ic-14" style="color:#57d9ff"><use href="#i-users"/></svg>拼车效益实时</div>
+        <div class="sc-bd">
+          <div class="grid g2" style="gap:9px">
+            <div class="sc-kpi" style="background:rgba(255,107,44,.1);border-radius:6px;padding:8px 4px">
+              <div class="v orange" style="font-size:22px">62.5%</div><div class="l">入池率</div></div>
+            <div class="sc-kpi" style="background:rgba(255,107,44,.1);border-radius:6px;padding:8px 4px">
+              <div class="v orange" style="font-size:22px">71.2%</div><div class="l">成组率</div></div>
+          </div>
+          <div style="margin-top:11px" id="gauge"></div>
+          <div class="divider" style="background:rgba(90,140,240,.18)"></div>
+          <div class="row" style="font-size:11.5px;color:#8ba6d6"><span>组队中拼车组</span><span class="spacer"></span>
+            <b style="color:#ffa35c;font-family:var(--mono)">7 组</b></div>
+          <div class="row mt4" style="font-size:11.5px;color:#8ba6d6"><span>今日成组</span><span class="spacer"></span>
+            <b style="color:#4ff0a8;font-family:var(--mono)">12 组</b></div>
+          <div class="row mt4" style="font-size:11.5px;color:#8ba6d6"><span>解散率</span><span class="spacer"></span>
+            <b style="color:#cfe0ff;font-family:var(--mono)">8.4%</b></div>
+        </div>
+      </div>
+
+      <div class="sc-card">
+        <div class="sc-hd2"><svg class="ic ic-14" style="color:#57d9ff"><use href="#i-plug"/></svg>第三方渠道运力态势</div>
+        <div class="sc-bd" id="chs"></div>
+      </div>
+
+      <div class="sc-card">
+        <div class="sc-hd2"><svg class="ic ic-14" style="color:#ff8f8f"><use href="#i-alert"/></svg>异常告警
+          <span class="spacer"></span><span style="font-size:11px;color:#8ba6d6">SLA 达成 92.6%</span></div>
+        <div class="sc-bd" id="alerts"></div>
+      </div>
+    </div>
+
+    <!-- 中列 -->
+    <div class="sc-row">
+      <div class="sc-card">
+        <div class="sc-hd2"><svg class="ic ic-14" style="color:#57d9ff"><use href="#i-mapPin"/></svg>全国在途运单态势
+          <span class="spacer"></span>
+          <span style="font-size:11px;color:#8ba6d6">在途 14 单 · 待发运 12 票 · 空返车源 12 台</span></div>
+        <div class="sc-bd" style="padding:8px"><div id="map"></div></div>
+      </div>
+
+      <div class="grid g2" style="gap:12px">
+        <div class="sc-card">
+          <div class="sc-hd2">单吨运费：整车 vs 拼车（元/吨）</div>
+          <div class="sc-bd" style="padding:8px"><div id="c1"></div></div>
+        </div>
+        <div class="sc-card">
+          <div class="sc-hd2">发运吨位与拼车占比（吨）</div>
+          <div class="sc-bd" style="padding:8px"><div id="c2"></div></div>
+        </div>
+      </div>
+
+      <div class="sc-card">
+        <div class="sc-hd2"><svg class="ic ic-14" style="color:#4ff0a8"><use href="#i-truck"/></svg>实时运单流水
+          <span class="spacer"></span><span style="font-size:11px;color:#8ba6d6">自动滚动</span></div>
+        <div class="sc-bd" style="padding:0 13px 8px">
+          <table class="tb compact" style="font-size:11.5px">
+            <thead><tr><th>运单号</th><th>线路</th><th>品类·吨位</th><th>渠道</th><th>车牌/司机</th><th>进度</th><th>状态</th><th>ETA</th></tr></thead>
+            <tbody id="wtb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="sc-row">
+      <div class="sc-card">
+        <div class="sc-hd2"><svg class="ic ic-14" style="color:#57d9ff"><use href="#i-route"/></svg>热门线路 TOP 8</div>
+        <div class="sc-bd"><div id="c3"></div></div>
+      </div>
+
+      <div class="sc-card">
+        <div class="sc-hd2"><svg class="ic ic-14" style="color:#57d9ff"><use href="#i-steel"/></svg>品类结构（吨）</div>
+        <div class="sc-bd"><div id="c4"></div></div>
+      </div>
+
+      <div class="sc-card">
+        <div class="sc-hd2"><svg class="ic ic-14" style="color:#57d9ff"><use href="#i-pulse"/></svg>实时事件流</div>
+        <div class="sc-bd sc-list">
+          <div class="marq" id="feed"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="center mt16" style="font-size:11px;color:#4f6da8">
+    找车 ZhaoChe v1.0 · 数据来源：交易平台订单同步 + 6 家第三方运力平台 API 回传 · 本平台为信息服务方，不承运不开票
+  </div>
+</div>
+
+<a class="sc-back" href="analytics.html">← 返回经营分析</a>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.injectSprite();
+var M = MOCK, C = M.chart;
+
+function tick() {
+  var d = new Date();
+  document.getElementById('clock').textContent =
+    d.toTimeString().slice(0, 8);
+}
+tick(); setInterval(tick, 1000);
+
+/* 渠道 */
+document.getElementById('chs').innerHTML = M.channelStats.map(function (c) {
+  var ch = M.ch(c.code);
+  var col = c.score >= 90 ? '#4ff0a8' : c.score >= 80 ? '#ffa35c' : '#ff8f8f';
+  return '<div class="sc-ch"><i style="width:8px;height:8px;border-radius:2px;background:' + ch.color + ';flex:none"></i>' +
+    '<span style="width:82px;color:#cfe0ff" class="ell">' + c.name + '</span>' +
+    '<span class="pbar" style="flex:1;background:rgba(90,140,240,.22)"><i style="width:' + c.score + '%;background:' + col + '"></i></span>' +
+    '<b style="font-family:var(--mono);color:' + col + ';width:34px;text-align:right">' + c.score.toFixed(1) + '</b>' +
+    '<span style="color:#8ba6d6;width:44px;text-align:right;font-family:var(--mono)">' + c.orders + '</span></div>';
+}).join('') +
+  '<div class="divider" style="background:rgba(90,140,240,.18)"></div>' +
+  '<div class="row" style="font-size:11px;color:#8ba6d6"><span>支持多点装卸（可拼车）</span><span class="spacer"></span>' +
+  '<b style="color:#ffa35c">5 / 6 家</b></div>' +
+  '<div class="row mt4" style="font-size:11px;color:#8ba6d6"><span>今日推单 / 定标</span><span class="spacer"></span>' +
+  '<b style="color:#cfe0ff">126 / 64</b></div>';
+
+/* 告警 */
+var AL = [
+  { lv: 'P0', c: '#e5484d', t: '在途停滞 4.2h', d: 'WB24081100022 · 货好拖 · SLA 剩 00:38' },
+  { lv: 'P1', c: '#f59e0b', t: '到仓排队 2.3h', d: 'WB24081400156 · 无锡东方钢材城' },
+  { lv: 'P1', c: '#f59e0b', t: '亏吨 0.45% 超标', d: 'WB24081000188 · 理赔核定中' },
+  { lv: 'P2', c: '#0ea5e9', t: '状态码 87 未映射', d: 'CH_HHT · 已进入告警队列' },
+  { lv: 'P2', c: '#0ea5e9', t: '死信队列 1 条', d: 'CH_ZJ order.cancel · 待人工重投' }
+];
+document.getElementById('alerts').innerHTML = AL.map(function (a) {
+  return '<div class="sc-alert"><span class="sc-lv" style="background:' + a.c + '">' + a.lv + '</span>' +
+    '<div class="f1"><div style="color:#e6efff;font-weight:600">' + a.t + '</div>' +
+    '<div style="color:#8ba6d6;font-size:11px;margin-top:2px">' + a.d + '</div></div></div>';
+}).join('');
+
+/* 运单流水 */
+var WB = [
+  { no: 'WB24081300089', r: '上海→杭州', c: '热轧卷 24.5t', ch: 'CH_GT', p: '沪D·9K2**4 张德胜', pct: 69, st: 'IN_TRANSIT', eta: '17:40' },
+  { no: 'WB24081500302', r: '无锡→常州', c: '螺纹钢 31.2t', ch: 'CH_LG', p: '苏D·8N2**6 陈锋', pct: 42, st: 'IN_TRANSIT', eta: '18:00' },
+  { no: 'WB24081500288', r: '上海→宁波', c: '镀锌板 21.7t', ch: 'CH_YMM', p: '浙B·7R4**3 吴海', pct: 55, st: 'IN_TRANSIT', eta: '20:40' },
+  { no: 'WB24081400156', r: '无锡→南通', c: '中厚板 22.8t', ch: 'CH_YMM', p: '苏B·5F8**2 王建国', pct: 0, st: 'LOADING', eta: '19:20' },
+  { no: 'WB24081500311', r: '上海→嘉兴', c: '冷轧+镀锌 25.3t', ch: 'CH_LG', p: '浙A·3T7**9 李海峰', pct: 0, st: 'ASSIGNED', eta: '16:00' },
+  { no: 'WB24081500271', r: '上海→嘉兴', c: '冷轧卷 19.6t', ch: 'CH_GT', p: '浙F·5T2**8 沈勇', pct: 100, st: 'UNLOADING', eta: '卸货中' },
+  { no: 'WB24081100022', r: '无锡→合肥', c: '热轧卷 28.4t', ch: 'CH_HHT', p: '苏A·1Q8**3 周浩然', pct: 60, st: 'EXCEPTION', eta: '延误 3.5h' },
+  { no: 'WB24081500296', r: '无锡→泰州', c: '角钢 16.8t', ch: 'CH_HHT', p: '苏M·3S7**9 范强', pct: 28, st: 'IN_TRANSIT', eta: '21:30' }
+];
+var STC = { IN_TRANSIT: ['#1b5af5', '在途运输'], LOADING: ['#f59e0b', '装货中'], ASSIGNED: ['#0ea5e9', '已派车'], UNLOADING: ['#7c5cfc', '卸货中'], EXCEPTION: ['#e5484d', '异常'] };
+document.getElementById('wtb').innerHTML = WB.map(function (w) {
+  var ch = M.ch(w.ch), st = STC[w.st];
+  return '<tr><td style="font-family:var(--mono);color:#57d9ff">' + w.no + '</td>' +
+    '<td>' + w.r + '</td><td>' + w.c + '</td>' +
+    '<td><span style="color:' + ch.color + '">●</span> ' + ch.short + '</td>' +
+    '<td style="font-family:var(--mono);font-size:11px">' + w.p + '</td>' +
+    '<td style="width:88px"><span class="pbar" style="background:rgba(90,140,240,.22)"><i style="width:' + w.pct + '%;background:' + st[0] + '"></i></span></td>' +
+    '<td><span class="sc-tag" style="background:' + st[0] + '33;color:' + st[0] + '">' + st[1] + '</span></td>' +
+    '<td style="font-family:var(--mono);color:' + (w.st === 'EXCEPTION' ? '#ff8f8f' : '#cfe0ff') + '">' + w.eta + '</td></tr>';
+}).join('');
+
+/* 事件流（滚动） */
+var feed = M.events.concat(M.events).map(function (e) {
+  return '<div class="sc-li"><i style="width:6px;height:6px;border-radius:50%;background:#57d9ff;flex:none"></i>' +
+    '<div class="f1"><div style="color:#cfe0ff;line-height:1.5">' + e.txt.replace(/<b>/g, '<b style="color:#57d9ff">') + '</div>' +
+    '<div style="color:#5f7ba8;font-size:10.5px">' + e.t + '</div></div></div>';
+}).join('');
+document.getElementById('feed').innerHTML = feed;
+
+ZC.draw(function () {
+  ZC.map('#map', {
+    height: 348, dark: true, tools: false,
+    nodes: [
+      { x: 40, y: 14, type: 'wh', name: '天津大无缝', sub: '在途 2' },
+      { x: 26, y: 34, type: 'wh', name: '无锡东方钢材城', sub: '在途 5 · 待发 6' },
+      { x: 60, y: 32, type: 'wh', name: '上海宝山/嘉定', sub: '在途 4 · 待发 4' },
+      { x: 20, y: 76, type: 'wh', name: '佛山乐从', sub: '在途 1' },
+      { x: 48, y: 46, type: 'stop', label: '苏', name: '苏州', sub: '3 单' },
+      { x: 32, y: 62, type: 'dest', name: '杭州' },
+      { x: 76, y: 52, type: 'dest', name: '宁波' },
+      { x: 50, y: 20, type: 'dest', name: '南通' },
+      { x: 34, y: 84, type: 'dest', name: '广州' },
+      { x: 10, y: 48, type: 'dest', name: '合肥' }
+    ],
+    lines: [
+      { pts: [[60, 32], [54, 40], [48, 46]], color: '#57d9ff', w: 2.6 },
+      { pts: [[26, 34], [36, 40], [48, 46]], color: '#57d9ff', w: 2.6 },
+      { pts: [[60, 32], [48, 46], [32, 62]], color: '#4ff0a8', w: 2.2 },
+      { pts: [[60, 32], [68, 42], [76, 52]], color: '#a78bfa', w: 2.2 },
+      { pts: [[26, 34], [38, 26], [50, 20]], color: '#4ff0a8', w: 2 },
+      { pts: [[26, 34], [18, 42], [10, 48]], color: '#ff6b6b', w: 2.6 },
+      { pts: [[40, 14], [38, 22], [36, 28]], color: '#a78bfa', w: 2 },
+      { pts: [[20, 76], [27, 80], [34, 84]], color: '#ffa35c', w: 2.2 }
+    ],
+    truck: { x: 48, y: 46, plate: '在途 14 单', pct: '' },
+    legend: [['提货仓', '#1b5af5'], ['卸货城市', '#0fa968'], ['在途线路', '#57d9ff'], ['拼车线路', '#a78bfa'], ['异常', '#ff6b6b']]
+  });
+
+  ZC.gauge('#gauge', { value: 0.902, label: '平均满载率', size: 148, color: '#4ff0a8' });
+
+  ZC.line('#c1', {
+    height: 178, dark: true, labels: C.days, dots: false,
+    series: [
+      { name: '整车直发', data: C.freightPerTon, color: '#57d9ff' },
+      { name: '拼车合并', data: C.poolFreightPerTon, color: '#ffa35c' }
+    ]
+  });
+  ZC.bar('#c2', {
+    height: 178, dark: true, stack: true, labels: C.days,
+    series: [
+      { name: '整车', data: C.tons.map(function (t, i) { return Math.round(t * (1 - (0.2 + i * 0.012))); }), color: '#2f6bff' },
+      { name: '拼车', data: C.tons.map(function (t, i) { return Math.round(t * (0.2 + i * 0.012)); }), color: '#ffa35c' }
+    ]
+  });
+  ZC.hbar('#c3', { rank: true, thin: true, dark: true, items: M.routeTop });
+  ZC.donut('#c4', {
+    size: 128, thick: 18, dark: true, center: '16.1k', centerSub: '吨',
+    items: [
+      { name: '热轧卷板', value: 4820, color: '#ffa35c' },
+      { name: '螺纹钢', value: 3640, color: '#57d9ff' },
+      { name: '中厚板', value: 2480, color: '#8ba6d6' },
+      { name: 'H型钢/角槽钢', value: 2160, color: '#4ff0a8' },
+      { name: '冷轧/镀锌', value: 1780, color: '#a78bfa' },
+      { name: '其他', value: 1222, color: '#5f7ba8' }
+    ]
+  });
+});
+</script>
+</body>
+</html>

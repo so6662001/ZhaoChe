@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>结算对账</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .diff-pos { color: var(--ok); } .diff-neg { color: var(--danger); }
+  .bill-row.warn { background: #fffdf6; }
+  .split-tb td, .split-tb th { font-size: 11.5px; }
+  .step-v { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line-2); }
+  .step-v:last-child { border-bottom: none; }
+  .step-vn { width: 22px; height: 22px; border-radius: 7px; background: var(--brand-1); color: var(--brand);
+    font-size: 11px; font-weight: 700; display: grid; place-items: center; flex: none; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="alert alert-warn mb12">
+    <svg class="ic ic-18"><use href="#i-info"/></svg>
+    <div><b>资金流边界（一期）</b>：平台<b>不代收代付运费、不作为开票主体</b>。
+      运费由货主与第三方运力平台按各自协议结算；我方只生成<b>对账单与差异清单</b>供双方核对，
+      并按信息服务协议向渠道收取服务费（返佣）。</div>
+  </div>
+
+  <div class="grid g6 mb12">
+    <div class="kpi"><div class="kpi-label">本期运费流水</div><div class="kpi-val">33.15<span class="kpi-unit">万元</span></div>
+      <div class="kpi-sub">2024-08 上半月 · 157 单</div><div class="kpi-ico"><svg class="ic ic-18"><use href="#i-wallet"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">平台信息服务费</div><div class="kpi-val">7,728<span class="kpi-unit">元</span></div>
+      <div class="kpi-sub">平均返佣率 2.33%</div><div class="kpi-ico ok"><svg class="ic ic-18"><use href="#i-coin"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">拼车分成收入</div><div class="kpi-val">5,796<span class="kpi-unit">元</span></div>
+      <div class="kpi-sub t-hot">节省额 3.86w × 15%</div><div class="kpi-ico hot"><svg class="ic ic-18"><use href="#i-users"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">对账差异</div><div class="kpi-val">-1,740<span class="kpi-unit">元</span></div>
+      <div class="kpi-sub t-danger">4 项待核（2 渠道）</div><div class="kpi-ico danger"><svg class="ic ic-18"><use href="#i-swap"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">已确认账单</div><div class="kpi-val">2<span class="kpi-unit">/ 4 份</span></div>
+      <div class="kpi-sub">2 份待渠道确认</div><div class="kpi-ico info"><svg class="ic ic-18"><use href="#i-checkCircle"/></svg></div></div>
+    <div class="kpi"><div class="kpi-label">拼车分摊笔数</div><div class="kpi-val">42<span class="kpi-unit">笔</span></div>
+      <div class="kpi-sub">争议 0 笔（规则透明）</div><div class="kpi-ico purple"><svg class="ic ic-18"><use href="#i-percent"/></svg></div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 356px;align-items:start">
+    <div class="col gap12">
+      <!-- 对账单 -->
+      <div class="card">
+        <div class="card-hd" style="padding:0 16px">
+          <div class="tabs" style="border:none">
+            <div class="tab on">渠道对账单 <span class="cnt">5</span></div>
+            <div class="tab">拼车分摊明细 <span class="cnt">42</span></div>
+            <div class="tab">差异稽核 <span class="cnt">4</span></div>
+            <div class="tab">服务费收入 <span class="cnt">6</span></div>
+          </div>
+          <div class="right">
+            <select class="select" style="width:150px;height:28px"><option>2024-08 上半月</option><option>2024-07 全月</option></select>
+            <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-download"/></svg>导出对账包</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb">
+            <thead><tr><th>对账单号</th><th>渠道</th><th>账期</th><th class="r">运单数</th><th class="r">运费合计</th>
+              <th class="r">服务费(返佣)</th><th class="r">调整项</th><th class="r">应付合计</th><th class="c">差异</th><th>状态</th><th style="width:120px">操作</th></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <div class="card-ft"><span class="t-xs t-3">合计 5 份账单</span><span class="spacer"></span>
+          <span class="t-xs">运费合计 <b class="num">¥529,100</b> · 服务费 <b class="num t-ok">¥13,290</b></span></div>
+      </div>
+
+      <!-- 差异稽核 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar danger"></i><h3>差异稽核（我方账 vs 渠道账）</h3>
+          <span class="t-3 t-xs">日终 02:00 全量对账自动生成</span>
+          <div class="right"><button class="btn btn-sm btn-line">批量发起协商</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb">
+            <thead><tr><th>运单号</th><th>差异项</th><th class="r">我方计算</th><th class="r">渠道账单</th>
+              <th class="r">差额</th><th>原因分析</th><th>责任 / 处理人</th><th style="width:110px">操作</th></tr></thead>
+            <tbody id="diff"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 拼车分摊 -->
+      <div class="card">
+        <div class="card-hd">
+          <i class="card-title-bar hot"></i><h3>拼车分摊结算明细</h3>
+          <span class="t-3 t-xs">以实际过磅吨位重算，差异 &gt; 3% 触发重新分摊</span>
+          <div class="right"><a class="btn btn-sm" href="carpool-detail.html">分摊规则</a></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tb split-tb">
+            <thead><tr><th>拼车组</th><th>货主</th><th>需求号</th><th class="r">申报吨位</th><th class="r">过磅吨位</th>
+              <th class="r">差异</th><th class="r">原分摊</th><th class="r">重算分摊</th><th class="r">调整</th><th class="r">节省额</th><th>状态</th></tr></thead>
+            <tbody id="split"></tbody>
+          </table>
+        </div>
+        <div class="card-ft">
+          <span class="t-xs t-3">共 42 笔 · 显示 6 笔</span><span class="spacer"></span>
+          <span class="t-xs">拼车累计节省 <b class="num t-ok">¥38,640</b> · 平台分成 <b class="num">¥5,796</b>（15%）</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col gap12" style="position:sticky;top:72px">
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>收入结构（本月）</h3></div>
+        <div class="card-bd" style="padding:12px 14px"><div id="donut"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar purple"></i><h3>对账流程</h3></div>
+        <div class="card-bd" style="padding:10px 14px">
+          <div class="step-v"><span class="step-vn">1</span>
+            <div><b style="font-size:12px">运单完成归集</b><div class="t-xs t-3">签收 + 回单齐套后进入待结算池</div></div></div>
+          <div class="step-v"><span class="step-vn">2</span>
+            <div><b style="font-size:12px">费用核算</b><div class="t-xs t-3">按过磅吨位重算；拼车按分摊规则拆分；含亏吨扣款、多点装卸费</div></div></div>
+          <div class="step-v"><span class="step-vn">3</span>
+            <div><b style="font-size:12px">拉取渠道对账文件</b><div class="t-xs t-3">日终 02:00 全量比对运单数与金额</div></div></div>
+          <div class="step-v"><span class="step-vn">4</span>
+            <div><b style="font-size:12px">生成差异清单</b><div class="t-xs t-3">逐单逐项比对，差异 &gt; ¥50 或 &gt; 1% 进入稽核</div></div></div>
+          <div class="step-v"><span class="step-vn">5</span>
+            <div><b style="font-size:12px">双方确认与协商</b><div class="t-xs t-3">渠道在账单页确认；差异走商务协商流程</div></div></div>
+          <div class="step-v"><span class="step-vn">6</span>
+            <div><b style="font-size:12px">支付与开票（平台外）</b><div class="t-xs t-3">货主与渠道按协议结算，平台仅收取服务费</div></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>账期与费率</h3></div>
+        <div class="card-bd" style="padding:0">
+          <table class="tb compact" style="font-size:11.5px">
+            <thead><tr><th>渠道</th><th>结算方式</th><th class="r">返佣率</th><th class="c">对账接口</th></tr></thead>
+            <tbody>
+              <tr><td>钢途专线</td><td>月结 30 天</td><td class="r num">2.8%</td><td class="c"><span class="yes t-ok">✓</span></td></tr>
+              <tr><td>运帮网络货运</td><td>票结</td><td class="r num">2.2%</td><td class="c"><span class="t-ok">✓</span></td></tr>
+              <tr><td>路歌数字货运</td><td>月结 45 天</td><td class="r num">1.9%</td><td class="c"><span class="t-ok">✓</span></td></tr>
+              <tr><td>货好拖平台</td><td>票结</td><td class="r num">2.5%</td><td class="c"><span class="t-4">✕ 人工</span></td></tr>
+              <tr><td>中吉物流联盟</td><td>月结 30 天</td><td class="r num">2.1%</td><td class="c"><span class="t-4">✕ 人工</span></td></tr>
+              <tr><td>平台兜底车队</td><td>票结</td><td class="r num">—</td><td class="c">内部</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar hot"></i><h3>运费与节省趋势</h3></div>
+        <div class="card-bd" style="padding:10px 12px"><div id="trend"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({
+  active: 'settlement', title: '结算对账', desc: '渠道对账 · 差异稽核 · 拼车分摊结算 · 服务费收入',
+  role: { name: '王会计', desc: '平台财务 · 结算对账', abbr: '王', color: 'green' }
+});
+var M = MOCK;
+
+document.getElementById('tb').innerHTML = M.bills.map(function (b) {
+  var st = { '待确认': 'tag-warn', '差异待核': 'tag-danger', '已确认': 'tag-info', '已结清': 'tag-ok' }[b.status];
+  return '<tr class="' + (b.diff ? 'bill-row warn' : '') + '">' +
+    '<td><span class="no">' + b.no + '</span></td><td><b>' + b.ch + '</b></td><td class="t-xs">' + b.period + '</td>' +
+    '<td class="r num">' + b.cnt + '</td>' +
+    '<td class="r num b6">¥' + ZC.money(b.freight) + '</td>' +
+    '<td class="r num t-ok">+¥' + ZC.money(b.fee) + '</td>' +
+    '<td class="r num ' + (b.adjust ? 't-danger' : 't-3') + '">' + (b.adjust ? '¥' + ZC.money(b.adjust) : '—') + '</td>' +
+    '<td class="r num b7">¥' + ZC.money(b.payable) + '</td>' +
+    '<td class="c">' + (b.diff ? '<span class="tag tag-danger">' + b.diff + ' 项</span>' : '<span class="tag tag-ok">一致</span>') + '</td>' +
+    '<td><span class="tag ' + st + '">' + b.status + '</span></td>' +
+    '<td><button class="btn btn-xs btn-line">明细</button> <button class="btn btn-xs">导出</button></td></tr>';
+}).join('');
+
+document.getElementById('diff').innerHTML = M.billDiffs.map(function (d) {
+  return '<tr><td><span class="no">' + d.wb + '</span></td><td><b>' + d.item + '</b></td>' +
+    '<td class="r num">' + (d.ours >= 0 ? '¥' + ZC.money(d.ours) : '-¥' + ZC.money(-d.ours)) + '</td>' +
+    '<td class="r num">' + (d.theirs >= 0 ? '¥' + ZC.money(d.theirs) : '-¥' + ZC.money(-d.theirs)) + '</td>' +
+    '<td class="r num b7 diff-neg">' + (d.diff >= 0 ? '+' : '-') + '¥' + ZC.money(Math.abs(d.diff)) + '</td>' +
+    '<td style="max-width:260px">' + d.reason + '</td><td>' + d.owner + '</td>' +
+    '<td><button class="btn btn-xs btn-line">协商</button> <button class="btn btn-xs">接受</button></td></tr>';
+}).join('');
+
+/* 拼车分摊 */
+var SP = [
+  { g: 'CP240814011', biz: '宏远钢构', no: 'TD24081400178', dec: 9.8, act: 9.76, ori: 1082, re: 1078, save: 182, st: 'ok' },
+  { g: 'CP240814011', biz: '浦钢供应链', no: 'TD24081400221', dec: 15.5, act: 15.54, ori: 1878, re: 1882, save: 338, st: 'ok' },
+  { g: 'CP240813006', biz: '宏远钢构', no: 'TD24081300077', dec: 4.8, act: 4.72, ori: 742, re: 736, save: 124, st: 'ok' },
+  { g: 'CP240813006', biz: '津辉物流', no: 'TD24081300091', dec: 10.7, act: 10.70, ori: 778, re: 784, save: 146, st: 'ok' },
+  { g: 'CP240812004', biz: '恒信钢贸', no: 'TD24081200311', dec: 12.0, act: 11.52, ori: 1240, re: 1196, save: 208, st: 'recalc' },
+  { g: 'CP240812004', biz: '宏远钢构', no: 'TD24081200318', dec: 8.6, act: 8.62, ori: 920, re: 964, save: 132, st: 'recalc' }
+];
+document.getElementById('split').innerHTML = SP.map(function (s) {
+  var diff = +(s.act - s.dec).toFixed(2), rate = Math.abs(diff / s.dec);
+  var adj = s.re - s.ori;
+  return '<tr><td><span class="no">' + s.g + '</span></td><td><b>' + s.biz + '</b></td>' +
+    '<td class="no">' + s.no + '</td>' +
+    '<td class="r num">' + s.dec.toFixed(2) + '</td><td class="r num">' + s.act.toFixed(2) + '</td>' +
+    '<td class="r num ' + (rate > 0.03 ? 't-danger b6' : 't-3') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + '</td>' +
+    '<td class="r num">¥' + ZC.money(s.ori) + '</td>' +
+    '<td class="r num b6">¥' + ZC.money(s.re) + '</td>' +
+    '<td class="r num ' + (adj > 0 ? 'diff-neg' : 'diff-pos') + '">' + (adj >= 0 ? '+' : '') + adj + '</td>' +
+    '<td class="r"><span class="tag tag-ok">-¥' + s.save + '</span></td>' +
+    '<td>' + (s.st === 'ok' ? '<span class="tag tag-ok">已结算</span>' : '<span class="tag tag-warn">已重算</span>') + '</td></tr>';
+}).join('');
+
+ZC.draw(function () {
+  ZC.donut('#donut', {
+    size: 136, thick: 20, center: '1.35w', centerSub: '本月收入',
+    items: [
+      { name: '渠道信息服务费', value: 7728, color: '#1b5af5', text: '¥7,728' },
+      { name: '拼车节省分成', value: 5796, color: '#ff6b2c', text: '¥5,796' },
+      { name: '增值服务（报表/托管）', value: 1200, color: '#0fa968', text: '¥1,200' }
+    ]
+  });
+  ZC.bar('#trend', {
+    height: 200, labels: ['4月', '5月', '6月', '7月', '8月*'], stack: false,
+    series: [
+      { name: '运费流水（万）', data: [42.6, 48.2, 51.4, 56.8, 33.2], color: '#1b5af5' },
+      { name: '拼车节省（万）', data: [1.2, 2.4, 3.1, 4.2, 3.86], color: '#ff6b2c' }
+    ]
+  });
+});
+</script>
+</body>
+</html>
