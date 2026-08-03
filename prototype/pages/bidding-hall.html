@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>统一竞价大厅</title>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  .d-item { padding: 10px 12px; border-bottom: 1px solid var(--line-2); cursor: pointer; border-left: 3px solid transparent; }
+  .d-item:hover { background: #f8faff; }
+  .d-item.on { background: var(--brand-1); border-left-color: var(--brand); }
+  .bid-card { border: 1px solid var(--line); border-radius: var(--r); padding: 13px 14px; position: relative; transition: .15s; background: #fff; }
+  .bid-card:hover { border-color: var(--brand-2); box-shadow: var(--sh-2); }
+  .bid-card.best { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(27,90,245,.09); }
+  .bid-card.over { opacity: .68; background: #fcfcfd; }
+  .bid-price { font-size: 24px; font-weight: 800; font-family: var(--mono); letter-spacing: -.8px; line-height: 1.1; }
+  .ch-badge { display: inline-flex; align-items: center; gap: 5px; height: 21px; padding: 0 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 600; color: #fff; }
+  .score-ring { width: 42px; height: 42px; flex: none; }
+  .adv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
+  .adv-i { font-size: 11px; }
+  .adv-i .l { color: var(--text-3); }
+  .adv-i .v { font-weight: 600; margin-top: 1px; }
+  .rank-tag { position: absolute; left: -1px; top: -1px; font-size: 10px; font-weight: 700; padding: 2px 9px;
+    border-radius: var(--r) 0 8px 0; }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div class="grid" style="grid-template-columns:252px 1fr 330px;align-items:start">
+
+    <!-- 左：待定标需求 -->
+    <div class="card" style="position:sticky;top:72px">
+      <div class="card-hd" style="min-height:44px;padding:10px 12px">
+        <i class="card-title-bar warn"></i><h3 style="font-size:13px">竞价中需求</h3>
+        <span class="tag tag-warn">8</span>
+      </div>
+      <div style="max-height:calc(100vh - 190px);overflow-y:auto" id="dlist"></div>
+      <div class="card-ft" style="padding:8px 12px">
+        <span class="t-xs t-3">共 8 单竞价中 · 27 条报价</span>
+      </div>
+    </div>
+
+    <!-- 中：报价列表 -->
+    <div class="col gap12">
+      <!-- 需求摘要 -->
+      <div class="card">
+        <div class="card-bd" style="padding:14px 16px">
+          <div class="row">
+            <span class="no b7" style="font-size:14px">TD24081500267</span>
+            <span class="tag tag-warn tag-dot">竞价中</span>
+            <span class="tag tag-steel">整车直发</span>
+            <span class="spacer"></span>
+            <span class="t-xs t-3">竞价截止</span>
+            <span class="countdown" data-end="0" data-cls="danger" id="cd1"></span>
+            <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-time"/></svg>延长竞价</button>
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:13px">
+            <div><div class="t-xs t-3">品类 · 规格</div><div class="b6 mt4">H型钢</div>
+              <div class="t-xs t-3">Q355B HW200*200 12m</div></div>
+            <div><div class="t-xs t-3">吨位 · 件数</div><div class="b6 mt4 num">15.2 t</div>
+              <div class="t-xs t-3">26 支 · 超长件</div></div>
+            <div><div class="t-xs t-3">线路 · 里程</div><div class="b6 mt4 row" style="gap:4px">上海<svg class="ic ic-14"><use href="#i-arrowRight"/></svg>杭州</div>
+              <div class="t-xs t-3">198 km · 萧山临江园区</div></div>
+            <div><div class="t-xs t-3">时间窗</div><div class="b6 mt4" style="font-size:12px">08-16 13:00~20:00</div>
+              <div class="t-xs t-3">期望到货 08-17 18:00</div></div>
+            <div><div class="t-xs t-3">参考价 / 封顶价</div><div class="b6 mt4 num">¥2,560 <span class="t-3 t-xs">/ 168.4 元·吨</span></div>
+              <div class="t-xs t-danger">封顶 ¥3,050</div></div>
+            <div><div class="t-xs t-3">特殊要求</div>
+              <div class="row wrap gap4 mt4"><span class="tag tag-warn">需吊装</span><span class="tag tag-info">超长 12m</span><span class="tag tag-purple">需磅单</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 排序与工具 -->
+      <div class="filter-bar">
+        <span class="t-xs t-3">排序</span>
+        <div class="seg"><span class="seg-i on">综合推荐</span><span class="seg-i">价格最低</span><span class="seg-i">时效最快</span><span class="seg-i">评分最高</span></div>
+        <span class="vline" style="height:18px"></span>
+        <span class="t-xs t-3">渠道</span>
+        <span class="chip on" data-toggle>全部 (7)</span>
+        <span class="chip" data-toggle>钢途 (1)</span>
+        <span class="chip" data-toggle>运帮 (2)</span>
+        <span class="chip" data-toggle>路歌 (2)</span>
+        <span class="spacer"></span>
+        <label class="check"><input type="checkbox" checked>隐藏超封顶价</label>
+        <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-swap"/></svg>对比选中 (2)</button>
+      </div>
+
+      <div class="col gap8" id="bids"></div>
+
+      <div class="card">
+        <div class="card-bd" style="padding:12px 14px">
+          <div class="row">
+            <svg class="ic ic-18 t-3"><use href="#i-info"/></svg>
+            <div class="t-xs t-2 f1">报价来自第三方运力平台的司机，司机身份/证照由渠道方核验（我方仅展示核验结论）。
+              司机手机号已脱敏，联系请使用平台虚拟号（AXB），通话全程留痕。</div>
+            <button class="btn btn-sm"><svg class="ic ic-14"><use href="#i-refresh"/></svg>手动拉取报价</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：决策助手 -->
+    <div class="col gap12" style="position:sticky;top:72px">
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar ok"></i><h3>定标决策助手</h3>
+          <span class="tag tag-ok">AI 推荐</span></div>
+        <div class="card-bd" style="padding:13px">
+          <div style="border:1px solid var(--brand);background:var(--brand-1);border-radius:8px;padding:11px 12px">
+            <div class="row"><span class="tag tag-brand">首选</span><b class="b7">运帮 · 王建国</b>
+              <span class="spacer"></span><span class="num b7 t-brand">¥2,520</span></div>
+            <div class="t-xs t-2 mt8" style="line-height:1.75">
+              推荐分 <b>96</b>：价格低于参考价 1.6%，准时率 98.2%，沪杭线履约 386 单，
+              自带防雨布与吊装配合经验，到仓时间 14:20 满足时间窗，<b>综合最优</b>。
+            </div>
+            <div class="row gap6 mt12"><button class="btn btn-sm btn-primary btn-block" onclick="ZC.toast('已定标：运帮·王建国 ¥2,520，其余渠道自动撤单')">一键定标</button>
+              <button class="btn btn-sm">查看画像</button></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="t-xs t-3 mb8">多维加权评分（可配置权重）</div>
+          <div id="radar"></div>
+          <div class="mt8" id="wt"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar"></i><h3>报价分布</h3>
+          <span class="t-3 t-xs">7 条 · 极差 ¥640</span></div>
+        <div class="card-bd" style="padding:12px 14px">
+          <div id="c-bid"></div>
+          <div class="grid g3 mt8" style="gap:8px">
+            <div class="kv-box center" style="padding:7px"><div class="t-xs t-3">最低</div><div class="num b7">2,480</div></div>
+            <div class="kv-box center" style="padding:7px"><div class="t-xs t-3">中位</div><div class="num b7">2,590</div></div>
+            <div class="kv-box center" style="padding:7px"><div class="t-xs t-3">最高</div><div class="num b7">3,120</div></div>
+          </div>
+          <div class="note mt8" style="font-size:11px">参考价 ¥2,560 位于 <b>P43</b> 分位，报价充分（7 条 ≥ 阈值 3 条），无需加价重发。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd" style="min-height:44px"><i class="card-title-bar purple"></i><h3>渠道分发响应</h3></div>
+        <div class="card-bd" style="padding:10px 14px" id="chresp"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-bd" style="padding:12px 13px">
+          <div class="t-xs t-3 mb8">流标兜底策略（自动执行）</div>
+          <div class="timeline" style="padding-left:20px">
+            <div class="tl-item done" style="padding-bottom:10px"><div class="tl-t">第 1 轮：Top-3 渠道广播</div>
+              <div class="tl-d">14:50 分发 · 已收到 7 条报价</div></div>
+            <div class="tl-item" style="padding-bottom:10px"><div class="tl-t">第 2 轮：加价 3% 追加渠道</div>
+              <div class="tl-d">若 16:20 仍无合格报价触发</div></div>
+            <div class="tl-item" style="padding-bottom:0"><div class="tl-t">第 3 轮：转人工调度 + 兜底车队</div>
+              <div class="tl-d">调度员介入，兜底车队可用 4/10</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/mock.js"></script>
+<script src="../assets/js/common.js"></script>
+<script>
+ZC.shell({ active: 'bidding-hall', title: '统一竞价大厅', desc: '聚合 6 家第三方运力平台的司机报价，一处比价、一键定标' });
+var M = MOCK;
+
+/* 左侧需求列表 */
+var DL = [
+  { no: 'TD24081500267', r: '上海 → 杭州', c: 'H型钢 15.2t', b: 7, min: 2480, ref: 2560, cd: 26, on: true },
+  { no: 'TD24081200058', r: '佛山 → 广州', c: 'H型钢 11.4t', b: 4, min: 742, ref: 780, cd: 48 },
+  { no: 'TD24081500402', r: '无锡 → 南京', c: '螺纹钢 28.6t', b: 6, min: 1980, ref: 2060, cd: 12 },
+  { no: 'TD24081500418', r: '上海 → 苏州', c: '冷轧卷 18.2t', b: 3, min: 1120, ref: 1180, cd: 74 },
+  { no: 'CP240815003', r: '无锡 → 苏州/常州', c: '拼车组 26.8t', b: 0, min: 0, ref: 2380, cd: 0, pool: true },
+  { no: 'TD24081500431', r: '天津 → 唐山', c: '中厚板 32.4t', b: 5, min: 2240, ref: 2320, cd: 96 },
+  { no: 'TD24081500447', r: '上海 → 宁波', c: '镀锌板 6.2t', b: 2, min: 1380, ref: 1420, cd: 132 },
+  { no: 'TD24081500452', r: '无锡 → 合肥', c: '热轧卷 24.8t', b: 0, min: 0, ref: 2860, cd: 8, warn: true }
+];
+document.getElementById('dlist').innerHTML = DL.map(function (d) {
+  return '<div class="d-item' + (d.on ? ' on' : '') + '">' +
+    '<div class="row"><span class="no" style="font-size:11px">' + d.no + '</span><span class="spacer"></span>' +
+    (d.pool ? '<span class="tag tag-hot" style="height:17px;font-size:10px">拼车</span>' : '') +
+    (d.warn ? '<span class="tag tag-danger" style="height:17px;font-size:10px">无报价</span>' : '') + '</div>' +
+    '<div class="b6 mt4" style="font-size:12px">' + d.r + '</div>' +
+    '<div class="t-xs t-3">' + d.c + '</div>' +
+    '<div class="row mt4 t-xs"><span class="' + (d.b ? 't-brand b6' : 't-4') + '">' + (d.b ? d.b + ' 条报价' : '暂无报价') + '</span>' +
+    '<span class="spacer"></span>' + (d.min ? '<span class="num t-2">最低 ¥' + ZC.money(d.min) + '</span>' : '<span class="t-4 num">参考 ¥' + ZC.money(d.ref) + '</span>') + '</div>' +
+    (d.cd ? '<div class="row mt4 t-xs t-3"><svg class="ic ic-14"><use href="#i-time"/></svg>剩余 ' + d.cd + ' 分钟</div>' : '') +
+    '</div>';
+}).join('');
+
+/* 报价卡 */
+document.getElementById('cd1').dataset.end = Date.now() + 26 * 60000;
+ZC.countdown('.countdown');
+
+var sorted = M.bids.slice().sort(function (a, b) { return b.rec - a.rec; });
+document.getElementById('bids').innerHTML = sorted.map(function (b, i) {
+  var ch = M.ch(b.ch);
+  var over = b.tag === '超封顶价';
+  var perTon = (b.price / 15.2).toFixed(1);
+  var tagHtml = b.tag ? '<span class="tag ' + (b.tag === '推荐' ? 'tag-brand' : b.tag === '最低价' ? 'tag-ok' : b.tag === '时效最优' ? 'tag-purple' : 'tag-danger') + '">' + b.tag + '</span>' : '';
+  return '<div class="bid-card' + (i === 0 ? ' best' : '') + (over ? ' over' : '') + '">' +
+    (i === 0 ? '<span class="rank-tag" style="background:var(--brand);color:#fff">综合最优</span>' : '') +
+    '<div class="row top" style="gap:12px">' +
+      '<div class="col" style="align-items:center;gap:5px;width:52px;flex:none;padding-top:2px">' +
+        '<div class="avatar lg ' + ['', 'orange', 'green', 'purple', 'steel'][i % 5] + '" style="width:38px;height:38px;font-size:14px">' + b.driver.slice(0, 1) + '</div>' +
+        '<div class="t-xs b6" style="color:var(--warn)">★ ' + b.score.toFixed(1) + '</div>' +
+      '</div>' +
+      '<div class="f1" style="min-width:0">' +
+        '<div class="row wrap gap6">' +
+          '<span class="ch-badge" style="background:' + ch.color + '">' + ZC.icon('plug', 'ic-14') + ch.short + '</span>' +
+          '<b style="font-size:13.5px">' + b.driver + '</b>' +
+          '<span class="tag tag-outline num">' + b.plate + '</span>' +
+          '<span class="t-xs t-3">' + b.vt + '</span>' + tagHtml +
+        '</div>' +
+        '<div class="adv">' +
+          '<div class="adv-i"><div class="l">到仓时间</div><div class="v num">' + b.etaPick + '</div></div>' +
+          '<div class="adv-i"><div class="l">预计到货</div><div class="v num">' + b.etaArr + '</div></div>' +
+          '<div class="adv-i"><div class="l">历史履约 / 准时率</div><div class="v"><span class="num">' + b.cnt + '</span> 单 · <span class="num">' + ZC.pct(b.ontime) + '</span></div></div>' +
+          '<div class="adv-i"><div class="l">报价有效期</div><div class="v ' + (b.valid < 20 ? 't-danger' : '') + '"><span class="num">' + b.valid + '</span> 分钟</div></div>' +
+        '</div>' +
+        (b.note ? '<div class="t-xs t-3 mt8 row" style="gap:5px">' + ZC.icon('info', 'ic-14') + b.note + '</div>' : '') +
+      '</div>' +
+      '<div class="col" style="align-items:flex-end;gap:4px;flex:none;width:150px">' +
+        '<div class="bid-price ' + (over ? 't-danger' : i === 0 ? 't-brand' : '') + '">¥' + ZC.money(b.price) + '</div>' +
+        '<div class="t-xs t-3 num">' + perTon + ' 元/吨</div>' +
+        '<div class="t-xs ' + (b.price <= 2560 ? 't-ok' : 't-danger') + '">' + (b.price <= 2560 ? '低于参考价 ' : '高于参考价 ') +
+          Math.abs((b.price - 2560) / 2560 * 100).toFixed(1) + '%</div>' +
+        '<div class="row gap4 mt8">' +
+          '<div class="t-xs t-3">推荐分</div><div class="num b7" style="font-size:15px;color:' + (b.rec >= 90 ? 'var(--ok)' : b.rec >= 80 ? 'var(--warn)' : 'var(--text-3)') + '">' + b.rec + '</div>' +
+        '</div>' +
+        '<div class="row gap4 mt4">' +
+          '<label class="check"><input type="checkbox" ' + (i < 2 ? 'checked' : '') + '></label>' +
+          '<button class="btn btn-xs"><svg class="ic ic-14"><use href="#i-call"/></svg></button>' +
+          (over ? '<button class="btn btn-xs disabled">超封顶</button>'
+                : '<button class="btn btn-xs ' + (i === 0 ? 'btn-primary' : 'btn-line') + '" onclick="ZC.toast(\'已定标：' + ch.short + '·' + b.driver + ' ¥' + b.price + '\')">定标</button>') +
+        '</div>' +
+      '</div>' +
+    '</div></div>';
+}).join('');
+
+/* 报价分布 */
+ZC.draw(function () {
+  ZC.hbar('#c-bid', {
+    thin: true, items: M.bids.slice().sort(function (a, b) { return a.price - b.price; }).map(function (b) {
+      var ch = M.ch(b.ch);
+      return { name: ch.short + ' · ' + b.driver, value: b.price, text: '¥' + ZC.money(b.price), color: b.price > 3050 ? '#e5484d' : ch.color };
+    })
+  });
+
+  /* 多维评分对比（横向条） */
+  ZC.hbar('#radar', {
+    thin: true, items: [
+      { name: '价格竞争力', value: 92, text: '92', color: '#1b5af5' },
+      { name: '履约准时率', value: 98, text: '98', color: '#0fa968' },
+      { name: '司机评分', value: 96, text: '96', color: '#f59e0b' },
+      { name: '线路熟悉度', value: 94, text: '94', color: '#7c5cfc' },
+      { name: '轨迹质量', value: 89, text: '89', color: '#0ea5e9' },
+      { name: '响应速度', value: 90, text: '90', color: '#ff6b2c' }
+    ]
+  });
+});
+document.getElementById('wt').innerHTML =
+  '<div class="note" style="font-size:11px">权重：价格 <b>35%</b> · 准时率 <b>25%</b> · 评分 <b>15%</b> · 线路熟悉 <b>10%</b> · 轨迹质量 <b>10%</b> · 响应速度 <b>5%</b>' +
+  '<span class="link" style="margin-left:4px">调整</span></div>';
+
+/* 渠道响应 */
+var RESP = [
+  { code: 'CH_GT', st: 'ok', bid: 1, t: '12 分钟', note: '已报价' },
+  { code: 'CH_YMM', st: 'ok', bid: 2, t: '15 分钟', note: '已报价' },
+  { code: 'CH_LG', st: 'ok', bid: 2, t: '18 分钟', note: '已报价（1 条已撤销）' },
+  { code: 'CH_HHT', st: 'ok', bid: 1, t: '26 分钟', note: '已报价' },
+  { code: 'CH_ZJ', st: 'wait', bid: 1, t: '34 分钟', note: '灰度渠道，报价偏高' },
+  { code: 'CH_OWN', st: 'idle', bid: 0, t: '—', note: '兜底渠道，未激活' }
+];
+document.getElementById('chresp').innerHTML = RESP.map(function (r) {
+  var ch = M.ch(r.code);
+  var icon = r.st === 'ok' ? ['checkCircle', 'ok'] : r.st === 'wait' ? ['time', 'warn'] : ['minus', 'text-3'];
+  return '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line-2)">' +
+    '<i style="width:8px;height:8px;border-radius:2px;background:' + ch.color + ';flex:none"></i>' +
+    '<div class="f1" style="min-width:0"><div class="b6" style="font-size:12px">' + ch.name + '</div>' +
+    '<div class="t-xs t-3">' + r.note + '</div></div>' +
+    '<div class="right-txt"><div class="t-xs ' + (r.bid ? 'b6 t-brand' : 't-4') + '">' + (r.bid ? r.bid + ' 条' : '—') + '</div>' +
+    '<div class="t-xs t-4">' + r.t + '</div></div></div>';
+}).join('');
+</script>
+</body>
+</html>
